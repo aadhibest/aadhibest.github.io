@@ -1,0 +1,79 @@
+# pixel-game-portfolio
+
+A portfolio that is also a small pixel town. You walk around with your own character, a robot follows you, and every building leads to a section of the page.
+
+**Live:** https://aadhibest.github.io/pixel-game-portfolio
+
+- Four seasons and day or night, by Berlin time or by button, the same on all pages
+- Sun and moon move across the bay, shadows and reflections follow
+- People and animals with their own places, swimming, surfing, dolphins, Santa in December
+- Plain HTML, CSS and JavaScript. No framework, no tracking, no external requests
+
+Move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. At the water, choose with left and right and confirm with Enter, or just walk away.
+
+## Make your own
+
+1. Fork this repository.
+2. Replace the content of `personal/` with yours (see below).
+3. Run `python build.py`. You only need Python 3, nothing to install. `python build.py --serve` also opens a preview.
+4. Commit, push, then open *Settings > Pages* and choose *Deploy from a branch*, `main`, `/ (root)`.
+
+## Folders
+
+| Folder | What is in it | Change it? |
+|---|---|---|
+| `personal/profile.json` | Name, intro, about, languages, skill badges, work, education, papers, links | yes |
+| `personal/projects.json` | All project pages | yes |
+| `personal/character/` | Walking, swimming and head sprites, robot | yes |
+| `personal/photos/` | Photo and trainer card figure | yes |
+| `personal/projects/` | Project animations, pictures and videos | yes |
+| `template/engine/` | Town, page engine, styles | only if you want to |
+| `template/sprites/` | People, animals, Christmas, icons | works for everybody |
+| `template/world/` | Town pictures for every season and time, walking map | works for everybody |
+| `template/fonts/` | Pixelify Sans, Jersey 15, Figtree (SIL Open Font License) | works for everybody |
+| `index.html`, `projects/` | Written by `build.py` | no, they get overwritten |
+
+Files are found by name. If you put a file with the same name in `personal/`, it is used instead of the one in `template/`.
+
+## Sprite sheets of your character
+
+Transparent WebP or PNG (if you use PNG, rename the files in `template/world/town.json`).
+
+**`hero_spring`, `hero_summer`, `hero_autumn`, `hero_winter`**: 4 columns, 6 rows, cells of 64 x 70 px, feet at y = 66.
+
+| Row | Frames |
+|---|---|
+| 1 | walking towards the viewer |
+| 2 | walking away |
+| 3 | walking right |
+| 4 | walking left |
+| 5 | standing, breathing, wave low, wave high |
+| 6 | thumbs up, cheering, high five, looking at the watch |
+
+**`swim_plain`, `swim_winter`**: 4 columns, 5 rows, cells of 76 x 68 px, water line at y = 44. Rows: right, floating, diving, towards the viewer, away.
+
+**`robot`, `robot_winter`**: 4 columns, 5 rows, cells of 42 x 46 px. Rows: front, back, right, left, waving.
+
+**`head_*`**: 52 x 52 px, shown in the menu.
+
+### Prompt for an image generator
+
+Attach a picture of yourself and one of the people sheets from `template/sprites/people/`.
+
+```text
+Image 1 is my character. Image 2 is only the art style. Turn the person from image 1 into a small
+game sprite sheet in the style of image 2: same small chibi proportions, same pixel size, same dark
+outline, same height as the adults in image 2.
+Layout: 6 rows and 4 columns, one full body per cell, same size in every cell, feet on the same line.
+Row 1: walking towards the viewer. Row 2: walking away. Row 3: walking right. Row 4: walking left.
+Row 5: standing, breathing, waving low, waving high.
+Row 6: thumbs up, cheering, high five to the right, looking at the watch.
+Flat bright magenta background (#FF00FF). No grid lines, no text, no shadows, no objects.
+```
+
+Then remove the magenta and scale the figures into the cells.
+
+## License
+
+Code and everything in `template/`: MIT, see [LICENSE](LICENSE). Fonts: SIL Open Font License.
+Everything in `personal/` (my texts, photos, character and project pictures) belongs to me. Please replace it in your copy.

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual inspection without training, Aadhithya Krishnakumar</title>
+<meta name="description" content="In a factory, faulty parts are rare, so there are few images to train a model on. This system needs no training: vision-language agents look at a few ">
+<meta property="og:title" content="Visual inspection without training, Aadhithya Krishnakumar">
+<meta property="og:description" content="In a factory, faulty parts are rare, so there are few images to train a model on. This system needs no training: vision-language agents look at a few ">
+<link rel="icon" href="../personal/character/head_spring.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../template/fonts/jersey-15.woff2">
+<link rel="stylesheet" href="../template/engine/site.css">
+<style>.d-Inspection{background-image:url(../personal/projects/art-inspection.webp);background-size:2400% 100%;animation:film 4.2s steps(24,jump-none) infinite}</style>
+<script src="../template/engine/site.js"></script>
+</head>
+<body>
+<div class="site" data-theme="day" data-season="spring" data-bind='[["attr", "data-theme", "", "theme", ""], ["attr", "data-season", "", "season", ""]]'><script>(()=>{const s=document.currentScript.parentNode,c=Page.prototype.pick.call(Page.prototype);s.dataset.theme=c.theme;s.dataset.season=c.season;})()</script>
+<div style="height: 12px"></div>
+<div class="nav wrap" style="padding-top: 4px">
+<div class="pf rim" style="padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px">
+<a href="../index.html" aria-label="Aadhithya, home" style="display: flex; align-items: center; gap: 12px"><span class="ava pix" aria-hidden="true" style="width: 48px; height: 48px"></span><span class="px-t" style="font-size: 24px">Aadhithya</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px">
+<a class="l" href="../index.html">Home</a>
+<a class="l" href="mailto:aadhibest.de@gmail.com">Email me</a>
+<span style="display: flex; gap: 6px"><button type="button" class="btn" aria-label="Switch the season" data-on='[["click", "nextSeason"]]' data-bind='[["attr", "aria-label", "", "seasonAria", ""]]'><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span><span data-text="seasonLabel">Spring</span></button>
+<button type="button" class="btn" aria-label="Switch between day and night" data-on='[["click", "toggle"]]' data-bind='[["attr", "aria-label", "", "themeAria", ""]]'><span class="ico pix" aria-hidden="true" style="width: 28px; height: 28px; background-position: 0% 0" data-bind='[["style", "background-position", "", "icoPos", " 0"]]'></span><span data-text="themeLabel">Day</span></button></span>
+</nav>
+</div>
+</div>
+<main class="wrap" style="max-width: 1056px">
+<p style="padding-top: 48px; font-size: 16px"><a href="../index.html">Home</a> / <a href="../index.html#projects">Projects</a> / Visual inspection without training</p>
+<div class="pf cap big" style="margin-top: 28px"><div style="overflow: hidden"><div class="dio d-Inspection" role="img" aria-label="Pixel animation for Visual inspection without training"></div></div></div>
+<h1 style="margin-top: 48px; max-width: 16em">Visual inspection without training</h1>
+<dl style="margin: 28px 0 0; padding: 20px 0; border-top: 4px solid var(--tint); border-bottom: 4px solid var(--tint); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px 32px"><div class="col" style="gap: 2px"><dt class="soft" style="font-size: 16px">Purpose</dt><dd style="margin: 0; font-weight: 600">Internship at Mercedes-Benz AG</dd></div><div class="col" style="gap: 2px"><dt class="soft" style="font-size: 16px">Duration</dt><dd style="margin: 0; font-weight: 600">6 months</dd></div><div class="col" style="gap: 2px"><dt class="soft" style="font-size: 16px">Date</dt><dd style="margin: 0; font-weight: 600">June to November 2026</dd></div></dl>
+<div class="col" style="gap: 24px; margin-top: 40px; max-width: 44em">
+<p style="font-size: 20px">In a factory, faulty parts are rare, so there are few images to train a model on. This system needs no training: vision-language agents look at a few images of good parts, decide what to check, and point out what is wrong.</p>
+<h3 style="margin-top: 16px">What I did</h3>
+<ul class="dots"><li><strong>Agents.</strong> Helped build a pipeline with a describer, a planner and a decision agent that turns reference images into clear inspection questions.</li><li><strong>Explainable AI.</strong> Adapted a heatmap method to Qwen3-VL, so an engineer can see which image regions led to a decision.</li><li><strong>Speed.</strong> Moved the model from a single GPU to a cluster with Ray and vLLM, and built a live demo in Gradio.</li><li><strong>Recognizing parts.</strong> Fine-tuned Qwen3-VL on synthetic images made from 3D CAD models, then used it to check boxes for missing or misplaced parts.</li></ul>
+<h3 style="margin-top: 16px">Outcome</h3>
+<p>The pipeline works with different vision-language models and was compared with published training-free methods. A paper about it, ADagency, is under review.</p>
+</div>
+<div style="margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px"><div class="col" style="gap: 16px"><h3>Technologies</h3><div class="tags"><span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Qwen3-VL</span><span class="tag">CLIP</span><span class="tag">SAM3</span><span class="tag">LoRA</span><span class="tag">Ray</span><span class="tag">vLLM</span><span class="tag">TensorRT-LLM</span><span class="tag">Gradio</span></div></div>
+<div class="col" style="gap: 16px"><h3>Explore the work</h3><div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn gold" href="https://github.com/Sarvi-Sardari/ADagency">Code on GitHub</a></div></div></div>
+</main>
+<footer class="wrap" style="max-width: 1056px; padding-top: 88px; padding-bottom: 72px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px"><div style="display: flex; flex-wrap: wrap; gap: 24px 40px; flex: 1 1 520px"><div class="col" style="align-items: flex-start; gap: 12px"><p class="soft">Previous project</p><a class="btn" href="RootSight.html" style="font-size: 20px">RootSight, a detective for online shops</a></div><div class="col" style="align-items: flex-start; gap: 12px"><p class="soft">Next project</p><a class="btn gold" href="RobotCell.html" style="font-size: 20px">Robot cell run by AI agents</a></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 17px"><a href="mailto:aadhibest.de@gmail.com" style="padding: 9px 0">Email</a><a href="https://github.com/aadhibest" style="padding: 9px 0">GitHub</a><a href="https://linkedin.com/in/aadhithya-krishnakumar" style="padding: 9px 0">LinkedIn</a></div></footer>
+</div>
+<script>new Page().mount()</script>
+</body>
+</html>

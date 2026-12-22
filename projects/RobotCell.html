@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot cell run by AI agents, Aadhithya Krishnakumar</title>
+<meta name="description" content="Small electronics orders are often assembled by hand, because programming a robot for every variant takes too long. We let AI agents read the order, p">
+<meta property="og:title" content="Robot cell run by AI agents, Aadhithya Krishnakumar">
+<meta property="og:description" content="Small electronics orders are often assembled by hand, because programming a robot for every variant takes too long. We let AI agents read the order, p">
+<link rel="icon" href="../personal/character/head_spring.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../template/fonts/jersey-15.woff2">
+<link rel="stylesheet" href="../template/engine/site.css">
+<style>.d-RobotCell{background-image:url(../personal/projects/art-robot.webp);background-size:2200% 100%;animation:film 4.2s steps(22,jump-none) infinite}</style>
+<script src="../template/engine/site.js"></script>
+</head>
+<body>
+<div class="site" data-theme="day" data-season="spring" data-bind='[["attr", "data-theme", "", "theme", ""], ["attr", "data-season", "", "season", ""]]'><script>(()=>{const s=document.currentScript.parentNode,c=Page.prototype.pick.call(Page.prototype);s.dataset.theme=c.theme;s.dataset.season=c.season;})()</script>
+<div style="height: 12px"></div>
+<div class="nav wrap" style="padding-top: 4px">
+<div class="pf rim" style="padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px">
+<a href="../index.html" aria-label="Aadhithya, home" style="display: flex; align-items: center; gap: 12px"><span class="ava pix" aria-hidden="true" style="width: 48px; height: 48px"></span><span class="px-t" style="font-size: 24px">Aadhithya</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px">
+<a class="l" href="../index.html">Home</a>
+<a class="l" href="mailto:aadhibest.de@gmail.com">Email me</a>
+<span style="display: flex; gap: 6px"><button type="button" class="btn" aria-label="Switch the season" data-on='[["click", "nextSeason"]]' data-bind='[["attr", "aria-label", "", "seasonAria", ""]]'><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span><span data-text="seasonLabel">Spring</span></button>
+<button type="button" class="btn" aria-label="Switch between day and night" data-on='[["click", "toggle"]]' data-bind='[["attr", "aria-label", "", "themeAria", ""]]'><span class="ico pix" aria-hidden="true" style="width: 28px; height: 28px; background-position: 0% 0" data-bind='[["style", "background-position", "", "icoPos", " 0"]]'></span><span data-text="themeLabel">Day</span></button></span>
+</nav>
+</div>
+</div>
+<main class="wrap" style="max-width: 1056px">
+<p style="padding-top: 48px; font-size: 16px"><a href="../index.html">Home</a> / <a href="../index.html#projects">Projects</a> / Robot cell run by AI agents</p>
+<div class="pf cap big" style="margin-top: 28px"><div style="overflow: hidden"><div class="dio d-RobotCell" role="img" aria-label="Pixel animation for Robot cell run by AI agents"></div></div></div>
+<h1 style="margin-top: 48px; max-width: 16em">Robot cell run by AI agents</h1>
+<dl style="margin: 28px 0 0; padding: 20px 0; border-top: 4px solid var(--tint); border-bottom: 4px solid var(--tint); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px 32px"><div class="col" style="gap: 2px"><dt class="soft" style="font-size: 16px">Purpose</dt><dd style="margin: 0; font-weight: 600">robo.innovate hackathon, Munich</dd></div><div class="col" style="gap: 2px"><dt class="soft" style="font-size: 16px">Duration</dt><dd style="margin: 0; font-weight: 600">5 days, team of five</dd></div><div class="col" style="gap: 2px"><dt class="soft" style="font-size: 16px">Date</dt><dd style="margin: 0; font-weight: 600">October 2026</dd></div></dl>
+<div class="col" style="gap: 24px; margin-top: 40px; max-width: 44em">
+<p style="font-size: 20px">Small electronics orders are often assembled by hand, because programming a robot for every variant takes too long. We let AI agents read the order, plan the assembly and control two robot arms.</p>
+<h3 style="margin-top: 16px">What I did</h3>
+<ul class="dots"><li><strong>Second arm.</strong> Connected a small ElRobot arm to the agents, so it can hand parts to the main robot, a Universal Robots UR3e.</li><li><strong>Gripper.</strong> Set up the UR3e for its new gripper and helped solve a very practical problem: a tiny, slippery LED.</li><li><strong>On the edge.</strong> The team ran a 4-bit language model and Qwen3-VL on NVIDIA Jetson boards right next to the robot.</li></ul>
+<h3 style="margin-top: 16px">Outcome</h3>
+<p>Both arms worked with the agents and the local models were running. A complete run from order to tested circuit was still open when the five days were over.</p>
+</div>
+<div class="col" style="margin-top: 48px; gap: 32px"><figure class="fig"><div class="pf"><video controls muted loop playsinline preload="none" poster="../personal/projects/robot-demo.jpg" src="../personal/projects/robot-demo.mp4" aria-label="Demo: the UR3e plugs a battery into an Arduino. The barrel plug goes into the power socket, the circuit is closed and the LED lights up. Filmed from two angles, slow parts are sped up."></video></div><figcaption>Demo: the UR3e plugs a battery into an Arduino. The barrel plug goes into the power socket, the circuit is closed and the LED lights up. Filmed from two angles, slow parts are sped up.</figcaption></figure>
+<p style="max-width: 760px"><strong>Please note.</strong> This video shows only the plug-in task. The handover between the two arms, as in the animation above, is not in it, because I have no recording of that.</p>
+<figure class="fig" style="max-width: 760px"><div class="pf"><img src="../personal/projects/robot-cell.jpg" alt="The real cell: the UR3e places parts on the breadboard, the small black arm on the left hands them over." loading="lazy" decoding="async"></div><figcaption>The real cell: the UR3e places parts on the breadboard, the small black arm on the left hands them over.</figcaption></figure></div>
+<div style="margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px"><div class="col" style="gap: 16px"><h3>Technologies</h3><div class="tags"><span class="tag">UR3e</span><span class="tag">MCP</span><span class="tag">RTDE</span><span class="tag">DINOv3</span><span class="tag">YOLO26</span><span class="tag">Qwen3-VL</span><span class="tag">vLLM</span><span class="tag">llama.cpp</span><span class="tag">NVIDIA Jetson</span><span class="tag">Docker</span></div></div>
+<div class="col" style="gap: 16px"><h3>Explore the work</h3><div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn gold" href="https://github.com/aadhibest">More on GitHub</a></div></div></div>
+</main>
+<footer class="wrap" style="max-width: 1056px; padding-top: 88px; padding-bottom: 72px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px"><div style="display: flex; flex-wrap: wrap; gap: 24px 40px; flex: 1 1 520px"><div class="col" style="align-items: flex-start; gap: 12px"><p class="soft">Previous project</p><a class="btn" href="Inspection.html" style="font-size: 20px">Visual inspection without training</a></div><div class="col" style="align-items: flex-start; gap: 12px"><p class="soft">Next project</p><a class="btn gold" href="CircuitVLM.html" style="font-size: 20px">Models that read circuits</a></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 17px"><a href="mailto:aadhibest.de@gmail.com" style="padding: 9px 0">Email</a><a href="https://github.com/aadhibest" style="padding: 9px 0">GitHub</a><a href="https://linkedin.com/in/aadhithya-krishnakumar" style="padding: 9px 0">LinkedIn</a></div></footer>
+</div>
+<script>new Page().mount()</script>
+</body>
+</html>

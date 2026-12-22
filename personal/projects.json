@@ -1,0 +1,612 @@
+[
+  {
+    "id": "Inspection",
+    "title": "Visual inspection without training",
+    "animation": {
+      "file": "art-inspection.webp",
+      "frames": 24,
+      "seconds": 4.2
+    },
+    "section": "projects",
+    "section_title": "Projects",
+    "facts": [
+      [
+        "Purpose",
+        "Internship at Mercedes-Benz AG"
+      ],
+      [
+        "Duration",
+        "6 months"
+      ],
+      [
+        "Date",
+        "June to November 2026"
+      ]
+    ],
+    "intro": "In a factory, faulty parts are rare, so there are few images to train a model on. This system needs no training: vision-language agents look at a few images of good parts, decide what to check, and point out what is wrong.",
+    "what_i_did": [
+      [
+        "Agents",
+        "Helped build a pipeline with a describer, a planner and a decision agent that turns reference images into clear inspection questions."
+      ],
+      [
+        "Explainable AI",
+        "Adapted a heatmap method to Qwen3-VL, so an engineer can see which image regions led to a decision."
+      ],
+      [
+        "Speed",
+        "Moved the model from a single GPU to a cluster with Ray and vLLM, and built a live demo in Gradio."
+      ],
+      [
+        "Recognizing parts",
+        "Fine-tuned Qwen3-VL on synthetic images made from 3D CAD models, then used it to check boxes for missing or misplaced parts."
+      ]
+    ],
+    "outcome": "The pipeline works with different vision-language models and was compared with published training-free methods. A paper about it, ADagency, is under review.",
+    "technologies": [
+      "Python",
+      "PyTorch",
+      "Qwen3-VL",
+      "CLIP",
+      "SAM3",
+      "LoRA",
+      "Ray",
+      "vLLM",
+      "TensorRT-LLM",
+      "Gradio"
+    ],
+    "links": [
+      [
+        "Code on GitHub",
+        "https://github.com/Sarvi-Sardari/ADagency"
+      ]
+    ],
+    "media": []
+  },
+  {
+    "id": "RobotCell",
+    "title": "Robot cell run by AI agents",
+    "animation": {
+      "file": "art-robot.webp",
+      "frames": 22,
+      "seconds": 4.2
+    },
+    "section": "projects",
+    "section_title": "Projects",
+    "facts": [
+      [
+        "Purpose",
+        "robo.innovate hackathon, Munich"
+      ],
+      [
+        "Duration",
+        "5 days, team of five"
+      ],
+      [
+        "Date",
+        "October 2026"
+      ]
+    ],
+    "intro": "Small electronics orders are often assembled by hand, because programming a robot for every variant takes too long. We let AI agents read the order, plan the assembly and control two robot arms.",
+    "what_i_did": [
+      [
+        "Second arm",
+        "Connected a small ElRobot arm to the agents, so it can hand parts to the main robot, a Universal Robots UR3e."
+      ],
+      [
+        "Gripper",
+        "Set up the UR3e for its new gripper and helped solve a very practical problem: a tiny, slippery LED."
+      ],
+      [
+        "On the edge",
+        "The team ran a 4-bit language model and Qwen3-VL on NVIDIA Jetson boards right next to the robot."
+      ]
+    ],
+    "outcome": "Both arms worked with the agents and the local models were running. A complete run from order to tested circuit was still open when the five days were over.",
+    "technologies": [
+      "UR3e",
+      "MCP",
+      "RTDE",
+      "DINOv3",
+      "YOLO26",
+      "Qwen3-VL",
+      "vLLM",
+      "llama.cpp",
+      "NVIDIA Jetson",
+      "Docker"
+    ],
+    "links": [
+      [
+        "More on GitHub",
+        "https://github.com/aadhibest"
+      ]
+    ],
+    "media": [
+      {
+        "video": "robot-demo.mp4",
+        "poster": "robot-demo.jpg",
+        "caption": "Demo: the UR3e plugs a battery into an Arduino. The barrel plug goes into the power socket, the circuit is closed and the LED lights up. Filmed from two angles, slow parts are sped up."
+      },
+      {
+        "note": "<strong>Please note.</strong> This video shows only the plug-in task. The handover between the two arms, as in the animation above, is not in it, because I have no recording of that."
+      },
+      {
+        "image": "robot-cell.jpg",
+        "caption": "The real cell: the UR3e places parts on the breadboard, the small black arm on the left hands them over.",
+        "width": "760px"
+      }
+    ]
+  },
+  {
+    "id": "Wheelchair",
+    "title": "Wheelchair that boards a train",
+    "animation": {
+      "file": "art-wheelchair.webp",
+      "frames": 24,
+      "seconds": 4.3
+    },
+    "section": "projects",
+    "section_title": "Projects",
+    "facts": [
+      [
+        "Purpose",
+        "Bachelor thesis, SASTRA University"
+      ],
+      [
+        "Duration",
+        "Team of three"
+      ],
+      [
+        "Date",
+        "2021, published 2024"
+      ]
+    ],
+    "intro": "Many people in wheelchairs cannot board a train without help. We designed a wheelchair that finds the door, drives to it and climbs in on its own, and tested it in simulation.",
+    "what_i_did": [
+      [
+        "Dataset",
+        "Collected and labeled about 400 images of train doors with the team and expanded them to roughly 9,000."
+      ],
+      [
+        "Door detection",
+        "Trained YOLOv4-tiny to find the train and its door from the camera image."
+      ],
+      [
+        "Path planning",
+        "Wrote the method that turns the chair by the angle to the door and drives straight to it, which gave a shorter path than the alternative."
+      ]
+    ],
+    "outcome": "In the final simulation the chair boards the train without help. The work was published at an IEEE conference. A real station would still need obstacle avoidance.",
+    "technologies": [
+      "YOLOv4",
+      "TensorFlow",
+      "OpenCV",
+      "CoppeliaSim",
+      "Python"
+    ],
+    "links": [
+      [
+        "Read the paper",
+        "https://ieeexplore.ieee.org/document/10467540"
+      ],
+      [
+        "Code on GitHub",
+        "https://github.com/aadhibest/perception_entrain_detrain"
+      ]
+    ],
+    "media": [
+      {
+        "video": "wc-final.mp4",
+        "poster": "wc-final.jpg",
+        "caption": "The full simulation at 4x speed: find the door, drive to it, climb in."
+      }
+    ]
+  },
+  {
+    "id": "CircuitVLM",
+    "title": "Models that read circuits",
+    "animation": {
+      "file": "art-circuit.webp",
+      "frames": 20,
+      "seconds": 3.0
+    },
+    "section": "projects",
+    "section_title": "Projects",
+    "facts": [
+      [
+        "Purpose",
+        "TU Dortmund project group"
+      ],
+      [
+        "Duration",
+        "Winter semester 2024/25"
+      ],
+      [
+        "Date",
+        "2025"
+      ]
+    ],
+    "intro": "Engineers wanted to show a chatbot a circuit diagram and ask questions about it. General AI models named the wrong parts or made up values, so I fine-tuned five vision-language models to read diagrams and signal graphs properly.",
+    "what_i_did": [
+      [
+        "Data",
+        "Automated the simulation software eCADSTAR to capture circuits and their graphs, about 4,500 samples in the end."
+      ],
+      [
+        "Fine-tuning",
+        "Trained LLaVA, two sizes of SmolVLM, Qwen2.5-VL and Granite Vision with LoRA and 4-bit compression."
+      ],
+      [
+        "Integration",
+        "The best model became the eyes of the group&#39;s chatbot for circuit board design."
+      ]
+    ],
+    "outcome": "Granite Vision was the best choice overall: second on diagrams and clearly first on graphs. The main lesson was that more data did not help until it was the right data.",
+    "technologies": [
+      "Qwen2.5-VL",
+      "Granite Vision",
+      "LLaVA",
+      "SmolVLM",
+      "LoRA",
+      "PyTorch",
+      "LangChain",
+      "ChromaDB",
+      "Ollama"
+    ],
+    "links": [
+      [
+        "Models on Hugging Face",
+        "https://huggingface.co/aadhibest"
+      ],
+      [
+        "Code on GitHub",
+        "https://github.com/aadhibest/CircuitVLM"
+      ]
+    ],
+    "media": [
+      {
+        "image": "circ-diagram.jpg",
+        "caption": "A typical input: a chip sends a signal through a resistor and a transmission line to a second chip.",
+        "width": "100%"
+      }
+    ]
+  },
+  {
+    "id": "Slug",
+    "title": "Forecasting crystals in a tube",
+    "animation": {
+      "file": "art-slug.webp",
+      "frames": 20,
+      "seconds": 2.8
+    },
+    "section": "more",
+    "section_title": "More builds",
+    "facts": [
+      [
+        "Purpose",
+        "Machine learning course, TU Dortmund"
+      ],
+      [
+        "Duration",
+        "Team of four"
+      ],
+      [
+        "Date",
+        "2025"
+      ]
+    ],
+    "intro": "In slug flow crystallization, crystals grow inside small plugs of liquid that move through a tube. We trained neural networks to predict how the process develops, and how certain each prediction is.",
+    "what_i_did": [
+      [
+        "Cleaning",
+        "Removed sensor spikes, duplicates and faulty recordings before training."
+      ],
+      [
+        "Clustering",
+        "Found two operating modes in the recordings, so each one got its own network."
+      ]
+    ],
+    "outcome": "Temperature and concentration are predicted very well, with R² between 0.97 and 0.99. Particle sizes are much harder, from 0.62 down to 0.33 for the largest ones.",
+    "technologies": [
+      "TensorFlow",
+      "NARX",
+      "Scikit-learn",
+      "Pandas",
+      "Uncertainty quantification"
+    ],
+    "links": [
+      [
+        "Code on GitHub",
+        "https://github.com/aadhibest/MLME_SFC_13"
+      ]
+    ],
+    "media": [
+      {
+        "image": "sl-series.webp",
+        "caption": "Predicted and measured values for six variables on the test file.",
+        "width": "100%"
+      }
+    ]
+  },
+  {
+    "id": "Navigation",
+    "title": "Finding a way through the lab",
+    "animation": {
+      "file": "art-navigation.webp",
+      "frames": 20,
+      "seconds": 3.2
+    },
+    "section": "more",
+    "section_title": "More builds",
+    "facts": [
+      [
+        "Purpose",
+        "Mobile Robots course, TU Dortmund"
+      ],
+      [
+        "Duration",
+        "One semester"
+      ],
+      [
+        "Date",
+        "Summer 2024"
+      ]
+    ],
+    "intro": "A mobile robot gets a map and a goal. It has to plan a route through the lab and follow it without bumping into anything.",
+    "what_i_did": [
+      [
+        "Global planning",
+        "Implemented and compared two planners, RRT and PRM, that search the map for a route."
+      ],
+      [
+        "Local planning",
+        "Used the TEB controller to follow the route smoothly and keep a distance from obstacles."
+      ],
+      [
+        "Simulation",
+        "Connected MATLAB to ROS and tested everything on a simulated TurtleBot."
+      ]
+    ],
+    "outcome": "A working navigation chain in simulation, and a good feeling for what each planner is good at.",
+    "technologies": [
+      "ROS",
+      "MATLAB",
+      "RViz",
+      "TurtleBot",
+      "RRT",
+      "PRM",
+      "TEB"
+    ],
+    "links": [
+      [
+        "More on GitHub",
+        "https://github.com/aadhibest"
+      ]
+    ],
+    "media": [
+      {
+        "video": "nav-replay.mp4",
+        "poster": "nav-replay.jpg",
+        "caption": "Replay on the original lab map with my planner settings: the RRT search, the smoothed path, and the robot driving while its laser scans the room. Rebuilt in Python from my MATLAB project."
+      },
+      {
+        "gallery": [
+          [
+            "nav-rrt.jpg",
+            "RRT: the search tree (green) and the first route (red)."
+          ],
+          [
+            "nav-opt.jpg",
+            "The optimized path (green) next to the first route (red dots)."
+          ],
+          [
+            "nav-teb.jpg",
+            "The robot following the path with the TEB controller."
+          ]
+        ],
+        "caption": "Original MATLAB output from July 2024.",
+        "width": "620px"
+      }
+    ]
+  },
+  {
+    "id": "Exam",
+    "title": "Exam Proctor",
+    "animation": {
+      "file": "art-exam.webp",
+      "frames": 24,
+      "seconds": 4.2
+    },
+    "section": "more",
+    "section_title": "More builds",
+    "facts": [
+      [
+        "Purpose",
+        "Mini project, SASTRA University"
+      ],
+      [
+        "Duration",
+        "One semester"
+      ],
+      [
+        "Date",
+        "December 2020"
+      ]
+    ],
+    "intro": "During online exams it is hard to tell whether someone is looking at a phone. This program watches the webcam in real time and gives a warning when something looks off.",
+    "what_i_did": [
+      [
+        "Phone and people",
+        "Detects phones and additional people with YOLOv3, which found phones more reliably than SSD MobileNet in my tests."
+      ],
+      [
+        "Face and eyes",
+        "Finds the face with a neural network in OpenCV and follows where the eyes are looking."
+      ],
+      [
+        "Warnings",
+        "Combines everything into a warning system that flags the attempt after repeated signs."
+      ]
+    ],
+    "outcome": "It runs live on a normal webcam and saves the annotated video for review. Parts of it build on the open-source project <a href=\"https://github.com/vardanagarwal/Proctoring-AI\">Proctoring-AI</a>.",
+    "technologies": [
+      "Python",
+      "OpenCV",
+      "TensorFlow",
+      "YOLOv3"
+    ],
+    "links": [
+      [
+        "Code on GitHub",
+        "https://github.com/aadhibest/human_behaviour_detection"
+      ]
+    ],
+    "media": []
+  },
+  {
+    "id": "Pepper",
+    "title": "Pepper checks your safety gear",
+    "animation": {
+      "file": "art-pepper.webp",
+      "frames": 16,
+      "seconds": 2.8
+    },
+    "section": "hackathons",
+    "section_title": "Hackathons",
+    "facts": [
+      [
+        "Purpose",
+        "CAIRO Challenge 3"
+      ],
+      [
+        "Duration",
+        "One day"
+      ],
+      [
+        "Date",
+        "October 2026"
+      ]
+    ],
+    "intro": "Before work starts, a Pepper robot looks at you and tells you if your helmet, vest or gloves are missing. I built what you see on its tablet.",
+    "what_i_did": [
+      [
+        "Safety check",
+        "Screens that show in one glance what is missing and when you are ready to go."
+      ],
+      [
+        "Room assistant",
+        "Daily plan, safety signs and a way to call for help, in German and English."
+      ],
+      [
+        "Old hardware",
+        "Every screen is a single light file, because the browser on the robot&#39;s tablet is an old one."
+      ]
+    ],
+    "outcome": "The screens were finished on the day. The camera detection was built by a teammate, and linking the two was the next step.",
+    "technologies": [
+      "HTML",
+      "JavaScript",
+      "Pepper",
+      "NAOqi"
+    ],
+    "links": [
+      [
+        "More on GitHub",
+        "https://github.com/aadhibest"
+      ]
+    ],
+    "media": [
+      {
+        "gallery": [
+          [
+            "pp-home.png",
+            "Home screen: pictograms, safety check, safety rules and the daily plan."
+          ],
+          [
+            "pp-missing.png",
+            "Safety check: the gloves are missing."
+          ],
+          [
+            "pp-pass.png",
+            "Safety check passed."
+          ],
+          [
+            "pp-plan.png",
+            "The daily plan, with the current task highlighted."
+          ],
+          [
+            "pp-colors.png",
+            "What the colours of safety signs mean."
+          ],
+          [
+            "pp-help.png",
+            "Calling a person for help."
+          ]
+        ],
+        "caption": "The interface on the robot&#39;s tablet, shown with demo data.",
+        "width": "860px"
+      }
+    ]
+  },
+  {
+    "id": "RootSight",
+    "title": "RootSight, a detective for online shops",
+    "animation": {
+      "file": "art-rootsight.webp",
+      "frames": 20,
+      "seconds": 3.0
+    },
+    "section": "hackathons",
+    "section_title": "Hackathons",
+    "facts": [
+      [
+        "Purpose",
+        "HackLab Berlin"
+      ],
+      [
+        "Duration",
+        "One weekend"
+      ],
+      [
+        "Date",
+        "November 2026"
+      ]
+    ],
+    "intro": "Something breaks in a large online shop and sales drop. RootSight is an agent that notices, follows the trail to the cause, and shows its evidence.",
+    "what_i_did": [
+      [
+        "Cause and effect",
+        "Modeled 40 business metrics and how they influence each other as a graph."
+      ],
+      [
+        "The agent",
+        "Traces a drop back to the release or setting that caused it, and estimates the lost revenue."
+      ],
+      [
+        "Language models",
+        "Step in when the rules cannot explain a drop. Every answer is checked in code."
+      ]
+    ],
+    "outcome": "It found the cause of all nine failures we built into a simulated shop. A small model running locally still solved eight of them.",
+    "technologies": [
+      "Python",
+      "DuckDB",
+      "NetworkX",
+      "Ollama",
+      "Streamlit"
+    ],
+    "links": [
+      [
+        "More on GitHub",
+        "https://github.com/aadhibest"
+      ]
+    ],
+    "media": [
+      {
+        "image": "rs-finding.png",
+        "caption": "A finding: searches in Germany suddenly return nothing, with cause, cost and evidence. Shop data is simulated.",
+        "width": "640px"
+      }
+    ]
+  }
+]

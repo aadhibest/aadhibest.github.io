@@ -1,0 +1,314 @@
+{
+  "name": "Aadhithya Krishnakumar",
+  "first_name": "Aadhithya",
+  "page_title": "Aadhithya Krishnakumar, AI and robotics",
+  "page_description": "Portfolio of Aadhithya Krishnakumar: robotics, computer vision and generative AI.",
+  "headline": "Hi, I'm Aadhithya.",
+  "tagline": "I build AI for machines that see and move. Robotics master's student at TU Dortmund, ex-Mercedes-Benz intern.",
+  "email": "aadhibest.de@gmail.com",
+  "links": [
+    [
+      "GitHub",
+      "https://github.com/aadhibest"
+    ],
+    [
+      "LinkedIn",
+      "https://linkedin.com/in/aadhithya-krishnakumar"
+    ],
+    [
+      "Hugging Face",
+      "https://huggingface.co/aadhibest"
+    ]
+  ],
+  "contact_title": "Building a robot? Say hello.",
+  "menu": [
+    [
+      "Projects",
+      "My four main projects, from factory to train station.",
+      "projects"
+    ],
+    [
+      "More builds",
+      "Smaller projects from my studies.",
+      "more"
+    ],
+    [
+      "Hackathons",
+      "Three events in autumn 2026.",
+      "hackathons"
+    ],
+    [
+      "Research",
+      "Two papers.",
+      "research"
+    ],
+    [
+      "Resume",
+      "Work experience and education.",
+      "resume"
+    ],
+    [
+      "Contact",
+      "Say hello.",
+      "contact"
+    ]
+  ],
+  "right_now": [
+    "Finishing my master's in Dortmund",
+    "AI agents that control real robots",
+    "Robot learning: VLA models and imitation learning",
+    "A simulated humanoid that walks where you tell it",
+    "Improving my German beyond B1"
+  ],
+  "about": {
+    "photo": "portrait.jpg",
+    "photo_text": "Aadhithya Krishnakumar sitting in front of a classic car",
+    "text": [
+      "I studied mechatronics in India, worked at Infosys for two years, and then moved to Dortmund to focus on robotics and AI.",
+      "Most of my work is in computer vision and vision-language models: building the dataset, adapting the model, testing it, and getting it to run on real hardware. Lately, that also means giving AI agents a robot arm to work with.",
+      "I like it when a model can explain its decision, and when a demo still works outside the lab."
+    ]
+  },
+  "trainer_card": {
+    "figure": "me-fig.webp",
+    "companion": "me-bot.webp",
+    "figure_text": "Pixel art of Aadhithya in a black jacket, red T-shirt and sunglasses, waving",
+    "subtitle": "M.Sc. Automation and Robotics, TU Dortmund",
+    "languages": [
+      [
+        "Tamil",
+        "Native"
+      ],
+      [
+        "English",
+        "Fluent, C1"
+      ],
+      [
+        "German",
+        "Intermediate, B1"
+      ]
+    ]
+  },
+  "badges": [
+    [
+      "Vision badge",
+      "Models that see and describe images.",
+      [
+        "Qwen3-VL",
+        "CLIP",
+        "SAM3",
+        "DINOv3",
+        "YOLO",
+        "OpenCV"
+      ]
+    ],
+    [
+      "Agent badge",
+      "Language models that plan, use tools and work together.",
+      [
+        "MCP",
+        "LangChain",
+        "LangGraph",
+        "RAG",
+        "ChromaDB",
+        "Ollama"
+      ]
+    ],
+    [
+      "Robotics badge",
+      "Real robot arms and mobile robots, and their simulations.",
+      [
+        "ROS",
+        "UR3e",
+        "RTDE",
+        "CoppeliaSim",
+        "Gazebo",
+        "RViz"
+      ]
+    ],
+    [
+      "Training badge",
+      "Building datasets and fine-tuning models.",
+      [
+        "PyTorch",
+        "TensorFlow",
+        "LoRA",
+        "QLoRA",
+        "DDP",
+        "FSDP"
+      ]
+    ],
+    [
+      "Deployment badge",
+      "Getting models to run fast, on clusters and small devices.",
+      [
+        "vLLM",
+        "Ray",
+        "TensorRT-LLM",
+        "llama.cpp",
+        "NVIDIA Jetson",
+        "Docker"
+      ]
+    ],
+    [
+      "Programming badge",
+      "The languages I work in.",
+      [
+        "Python",
+        "C++",
+        "SQL",
+        "MATLAB",
+        "Java"
+      ]
+    ]
+  ],
+  "work": [
+    {
+      "when": "June to November 2026",
+      "title": "Generative AI and Computer Vision Intern",
+      "place": "Mercedes-Benz AG, Stuttgart",
+      "points": [
+        "Worked on a multi-agent inspection system that needs no training, and ran its explainable AI experiments.",
+        "Scaled it from one GPU to a Ray and vLLM cluster and built a live demo.",
+        "Fine-tuned Qwen3-VL on images from CAD models to recognize parts from any angle."
+      ]
+    },
+    {
+      "when": "August 2021 to September 2023",
+      "title": "Systems Engineer",
+      "place": "Infosys, Chennai",
+      "points": [
+        "Maintained the backend of a client's PeopleSoft Finance system.",
+        "Automated finance processes with Python, C++, Docker and ServiceNow."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "when": "Since October 2023",
+      "title": "M.Sc. Automation and Robotics",
+      "place": "TU Dortmund",
+      "text": "Reinforcement learning, 3D computer vision, natural language processing, mobile robots, robotic manipulators, automated driving."
+    },
+    {
+      "when": "2017 to 2021",
+      "title": "B.Tech. Mechatronics",
+      "place": "SASTRA University, Thanjavur",
+      "text": "Bachelor thesis: a wheelchair that boards a train on its own."
+    }
+  ],
+  "home_sections": [
+    {
+      "id": "projects",
+      "title": "Projects",
+      "columns": 2,
+      "cards": [
+        {
+          "project": "Inspection",
+          "title": "Visual inspection without training",
+          "subtitle": "Qwen3-VL, CLIP, SAM3, vLLM",
+          "text": "AI agents that check factory parts after seeing only a few good ones."
+        },
+        {
+          "project": "RobotCell",
+          "title": "Robot cell run by AI agents",
+          "subtitle": "UR3e, MCP, YOLO26, Jetson",
+          "text": "Agents read an order, plan the assembly and move two robot arms."
+        },
+        {
+          "project": "CircuitVLM",
+          "title": "Models that read circuits",
+          "subtitle": "Granite Vision, Qwen2.5-VL, LoRA",
+          "text": "Five fine-tuned models that describe circuit diagrams and signal graphs."
+        },
+        {
+          "project": "Wheelchair",
+          "title": "Wheelchair that boards a train",
+          "subtitle": "YOLOv4, CoppeliaSim",
+          "text": "Finds the door, drives there and climbs in, in simulation."
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "More builds",
+      "columns": 3,
+      "cards": [
+        {
+          "project": "Slug",
+          "title": "Forecasting crystals",
+          "subtitle": "TensorFlow, NARX",
+          "text": "Predicts how crystals grow in a tube."
+        },
+        {
+          "project": "Navigation",
+          "title": "Finding a way through the lab",
+          "subtitle": "ROS, MATLAB",
+          "text": "Plans a route for a mobile robot."
+        },
+        {
+          "project": "Exam",
+          "title": "Exam Proctor",
+          "subtitle": "YOLOv3, OpenCV",
+          "text": "Notices a phone during an online exam."
+        }
+      ]
+    },
+    {
+      "id": "hackathons",
+      "title": "Hackathons",
+      "columns": 3,
+      "cards": [
+        {
+          "project": "RobotCell",
+          "title": "robo.innovate, Munich",
+          "subtitle": "October 2026",
+          "text": "Two robot arms, five days, one slippery LED."
+        },
+        {
+          "project": "Pepper",
+          "title": "CAIRO Challenge 3",
+          "subtitle": "October 2026",
+          "text": "A robot that checks your safety gear."
+        },
+        {
+          "project": "RootSight",
+          "title": "HackLab, Berlin",
+          "subtitle": "November 2026",
+          "text": "An agent that finds out why a shop stopped selling."
+        }
+      ]
+    }
+  ],
+  "research": [
+    {
+      "tag": "Under review, Journal of Intelligent Manufacturing",
+      "title": "ADagency: Towards Adaptable Industrial Anomaly Detection via Multiple Vision Language Agents",
+      "text": "Second of six authors.",
+      "link": [
+        "Code",
+        "https://github.com/Sarvi-Sardari/ADagency"
+      ]
+    },
+    {
+      "tag": "IEEE IITCEE 2024, Bangalore",
+      "title": "Navigation of a Novel Wheelchair Designed for Multi-level Surfaces",
+      "text": "Based on my bachelor thesis.",
+      "link": [
+        "Read the paper",
+        "https://ieeexplore.ieee.org/document/10467540"
+      ]
+    }
+  ],
+  "project_order": [
+    "Inspection",
+    "RobotCell",
+    "CircuitVLM",
+    "Wheelchair",
+    "Slug",
+    "Navigation",
+    "Exam",
+    "Pepper",
+    "RootSight"
+  ]
+}
