@@ -33,27 +33,33 @@
 <a class="l" href="#resume">Resume</a>
 <a class="l" href="#research">Research</a>
 <a class="l" href="#contact">Contact</a>
-<span style="display: flex; gap: 6px"><button type="button" class="btn" aria-label="Switch the season" data-on='[["click", "nextSeason"]]' data-bind='[["attr", "aria-label", "", "seasonAria", ""]]'><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span><span data-text="seasonLabel">Spring</span></button>
+<details class="menu"><summary class="btn">Menu</summary><div class="pf rim" data-on='[["click", "shut"]]'><a class="l" href="#projects">Projects</a>
+<a class="l" href="#resume">Resume</a>
+<a class="l" href="#research">Research</a>
+<a class="l" href="#contact">Contact</a>
+</div></details><span style="display: flex; gap: 6px"><button type="button" class="btn" aria-label="Switch the season" data-on='[["click", "nextSeason"]]' data-bind='[["attr", "aria-label", "", "seasonAria", ""]]'><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span><span data-text="seasonLabel">Spring</span></button>
 <button type="button" class="btn" aria-label="Switch between day and night" data-on='[["click", "toggle"]]' data-bind='[["attr", "aria-label", "", "themeAria", ""]]'><span class="ico pix" aria-hidden="true" style="width: 28px; height: 28px; background-position: 0% 0" data-bind='[["style", "background-position", "", "icoPos", " 0"]]'></span><span data-text="themeLabel">Day</span></button></span>
 </nav>
 </div>
 </div>
 <main>
 <section aria-label="A small seaside town" style="position: relative; height: max(600px, 100vh); overflow: hidden; cursor: pointer; background: var(--tint); margin-top: -92px" data-ref="stageRef" data-on='[["click", "onStage"], ["keydown", "keyDown"], ["keyup", "keyUp"], ["blur", "blur"]]' data-bind='[["style", "height", "", "stageH", ""]]'>
-<canvas tabindex="0" aria-label="Seaside town. Click to walk, or use the arrow keys." style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block" data-ref="cvRef"></canvas>
-<div style="position: relative; pointer-events: none; padding: 98px 28px 0; max-width: 1300px; margin: 0 auto; text-align: center; color: #ffffff" data-ref="textRef">
+<canvas tabindex="0" aria-label="Seaside town. Tap or click to walk, or use the arrow keys." style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block" data-ref="cvRef"></canvas>
+<div class="intro" style="position: relative; pointer-events: none; padding: 98px 28px 0; max-width: 1300px; margin: 0 auto; text-align: center; color: #ffffff" data-ref="textRef">
 <h1 style="font-size: clamp(42px, 6vw, 84px); text-shadow: -3px -3px 0 #1c2a55,-3px 0px 0 #1c2a55,-3px 3px 0 #1c2a55,0px -3px 0 #1c2a55,0px 3px 0 #1c2a55,3px -3px 0 #1c2a55,3px 0px 0 #1c2a55,3px 3px 0 #1c2a55,0 7px 0 #1c2a55">Hi, I'm Aadhithya.</h1>
 <p class="pf rim" style="display: inline-block; font-size: clamp(16px, 1.35vw, 19px); font-weight: 600; margin: 16px auto 0; padding: 10px 20px; color: var(--ink); line-height: 1.45">I build AI for machines that see and move. Robotics master's student at TU Dortmund, ex-Mercedes-Benz intern.</p>
 </div>
 <a class="lab" href="#about" data-ref="tag_about" data-on='[["click", "go_about"]]'>About me</a><a class="lab" href="#projects" data-ref="tag_projects" data-on='[["click", "go_projects"]]'>Projects</a><a class="lab" href="#more" data-ref="tag_more" data-on='[["click", "go_more"]]'>More builds</a><a class="lab" href="#hackathons" data-ref="tag_hackathons" data-on='[["click", "go_hackathons"]]'>Hackathons</a><a class="lab" href="#research" data-ref="tag_research" data-on='[["click", "go_research"]]'>Research</a><a class="lab" href="#resume" data-ref="tag_resume" data-on='[["click", "go_resume"]]'>Resume</a><a class="lab" href="#contact" data-ref="tag_contact" data-on='[["click", "go_contact"]]'>Contact</a>
-<button type="button" class="btn" style="position: absolute; right: 20px; bottom: 44px; z-index: 5; min-height: 44px; padding: 8px 18px" data-on='[["click", "farTap"]]'><span data-text="farLabel">Whole town</span></button>
+<div class="pad" role="group" aria-label="Walk" data-dir="" data-ref="padRef"><i></i><i></i><i></i><i></i></div>
+<button type="button" class="btn gold talk" data-on='[["click", "talk"]]'>Talk</button>
+<button type="button" class="btn far" data-ref="farRef" data-on='[["click", "farTap"]]'><span data-text="farLabel">Whole town</span></button>
 <button type="button" aria-label="High five with the robot" style="position: absolute; left: 0; top: 0; z-index: 4; background: none; border: 0; padding: 0; cursor: pointer" data-ref="botRef" data-on='[["click", "robot"]]'></button>
 <div class="pf rim" role="dialog" aria-label="Question" style="position: absolute; left: 0; top: 0; z-index: 7; padding: 14px 18px; visibility: hidden; text-align: center" data-ref="askRef"><p class="px-t" style="font-size: 21px">Wanna swim?</p><div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px"><button type="button" class="btn gold" style="min-height: 44px; padding: 8px 20px" data-on='[["click", "swimYes"]]'>Yes</button><button type="button" class="btn" style="min-height: 44px; padding: 8px 20px" data-on='[["click", "swimNo"]]'>No</button></div></div>
-<p class="pf rim px-t" style="position: absolute; left: 0; top: 0; z-index: 6; margin: 0; font-size: 20px; padding: 12px 18px; max-width: 320px; line-height: 1.25; visibility: hidden; pointer-events: none" data-ref="bubRef"><span></span><span style="opacity: 0"></span></p>
+<p class="pf rim px-t" style="position: absolute; left: 0; top: 0; z-index: 6; margin: 0; font-size: 20px; padding: 12px 18px; max-width: min(320px, calc(100vw - 48px)); line-height: 1.25; visibility: hidden; pointer-events: none" data-ref="bubRef"><span></span><span style="opacity: 0"></span></p>
 </section>
 
 <section class="wrap" style="padding-top: 72px"><div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch">
-<div style="flex: 2.2 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 24px">
+<div class="idx" style="flex: 2.2 1 min(560px, 100%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 24px">
 <a href="#projects" class="pf rim lift col" style="gap: 6px; padding: 22px 24px; color: var(--ink); text-decoration: none"><span class="px-t" style="font-size: 20px; color: var(--link)">01</span><h3>Projects</h3><p class="soft" style="font-size: 17px">My four main projects, from factory to train station.</p></a>
 <a href="#more" class="pf rim lift col" style="gap: 6px; padding: 22px 24px; color: var(--ink); text-decoration: none"><span class="px-t" style="font-size: 20px; color: var(--link)">02</span><h3>More builds</h3><p class="soft" style="font-size: 17px">Smaller projects from my studies.</p></a>
 <a href="#hackathons" class="pf rim lift col" style="gap: 6px; padding: 22px 24px; color: var(--ink); text-decoration: none"><span class="px-t" style="font-size: 20px; color: var(--link)">03</span><h3>Hackathons</h3><p class="soft" style="font-size: 17px">Three events in autumn 2026.</p></a>
@@ -66,13 +72,13 @@
 </div></section>
 
 <section id="about" class="wrap sec"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 48px 56px">
-<div class="pf rim cap" style="flex: 0 1 440px; padding: 12px"><img src="personal/photos/portrait.jpg" alt="Aadhithya Krishnakumar sitting in front of a classic car" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover"></div>
-<div class="prose" style="flex: 1 1 420px"><h2>A bit about me</h2><p>I studied mechatronics in India, worked at Infosys for two years, and then moved to Dortmund to focus on robotics and AI.</p><p>Most of my work is in computer vision and vision-language models: building the dataset, adapting the model, testing it, and getting it to run on real hardware. Lately, that also means giving AI agents a robot arm to work with.</p><p>I like it when a model can explain its decision, and when a demo still works outside the lab.</p></div></div></section>
+<div class="pf rim cap" style="flex: 1 1 280px; max-width: 440px; padding: 12px"><img src="personal/photos/portrait.jpg" alt="Aadhithya Krishnakumar sitting in front of a classic car" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover"></div>
+<div class="prose" style="flex: 1.5 1 350px"><h2>A bit about me</h2><p>I studied mechatronics in India, worked at Infosys for two years, and then moved to Dortmund to focus on robotics and AI.</p><p>Most of my work is in computer vision and vision-language models: building the dataset, adapting the model, testing it, and getting it to run on real hardware. Lately, that also means giving AI agents a robot arm to work with.</p><p>I like it when a model can explain its decision, and when a demo still works outside the lab.</p></div></div></section>
 
 <section class="wrap sec col" style="gap: 32px"><h2>Trainer card</h2>
 <div class="pf rim cap" style="padding: clamp(28px, 3vw, 36px) clamp(18px, 3vw, 36px)"><div style="display: flex; flex-wrap: wrap; gap: 36px 44px; align-items: stretch">
-<div class="pf tcard" style="flex: 0 1 320px; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; padding: 26px 18px 14px"><div class="me"><img src="personal/photos/me-fig.webp" alt="Pixel art of Aadhithya in a black jacket, red T-shirt and sunglasses, waving" loading="lazy" decoding="async"><img class="bot" loading="lazy" src="personal/photos/me-bot.webp" alt=""></div></div>
-<div class="col" style="flex: 1 1 min(540px, 100%); min-width: 0; gap: 30px">
+<div class="pf tcard" style="flex: 1 1 320px; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; padding: 26px 18px 14px"><div class="me"><img src="personal/photos/me-fig.webp" alt="Pixel art of Aadhithya in a black jacket, red T-shirt and sunglasses, waving" loading="lazy" decoding="async"><img class="bot" loading="lazy" src="personal/photos/me-bot.webp" alt=""></div></div>
+<div class="col" style="flex: 99 1 min(480px, 100%); min-width: 0; gap: 30px">
 <div class="col" style="gap: 6px"><h3 style="font-size: 36px">Aadhithya Krishnakumar</h3><p>M.Sc. Automation and Robotics, TU Dortmund</p></div>
 <div class="col" style="gap: 14px"><h3 style="font-size: 24px">Languages</h3><ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px 36px"><li style="display: flex; align-items: center; gap: 12px"><span class="pix bd" aria-hidden="true" style="background-position: -0px 0"></span><span class="col" style="gap: 1px; line-height: 1.3"><span class="px-t" style="font-size: 23px">Tamil</span><span class="soft">Native</span></span></li>
 <li style="display: flex; align-items: center; gap: 12px"><span class="pix bd" aria-hidden="true" style="background-position: -44px 0"></span><span class="col" style="gap: 1px; line-height: 1.3"><span class="px-t" style="font-size: 23px">English</span><span class="soft">Fluent, C1</span></span></li>

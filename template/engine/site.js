@@ -30,7 +30,7 @@ class Page {
   slide(e, d) { const s = e.currentTarget.closest('.gal').querySelector('.strip'), w = s.querySelector('.shot').offsetWidth + 24, m = s.scrollWidth - s.clientWidth; let x = s.scrollLeft + d * w; if (d > 0 && s.scrollLeft > m - 12) x = 0; if (d < 0 && s.scrollLeft < 12) x = m; s.scrollTo({ left: x, behavior: 'smooth' }); }
   themeVals() {
     const day = this.state.theme === 'day', L = ['winter', 'spring', 'summer', 'autumn'], N = L[(L.indexOf(this.state.season) + 1) % 4];
-    return { galPrev: (e) => this.slide(e, -1), galNext: (e) => this.slide(e, 1), theme: this.state.theme, season: this.state.season, themeLabel: day ? 'Day' : 'Night', themeAria: day ? 'It is day. Switch to night' : 'It is night. Switch to day', icoPos: day ? '0%' : '100%', seasonLabel: this.state.season[0].toUpperCase() + this.state.season.slice(1), seasonAria: 'It is ' + this.state.season + '. Switch to ' + N,
+    return { shut: (e) => { const d = e.currentTarget.closest('details'); if (d) d.open = false; }, galPrev: (e) => this.slide(e, -1), galNext: (e) => this.slide(e, 1), theme: this.state.theme, season: this.state.season, themeLabel: day ? 'Day' : 'Night', themeAria: day ? 'It is day. Switch to night' : 'It is night. Switch to day', icoPos: day ? '0%' : '100%', seasonLabel: this.state.season[0].toUpperCase() + this.state.season.slice(1), seasonAria: 'It is ' + this.state.season + '. Switch to ' + N,
       toggle: () => { const t = day ? 'night' : 'day'; this.choose({ theme: t }); }, nextSeason: () => { this.choose({ season: N }); } };
   }
   renderVals() { return this.themeVals(); }

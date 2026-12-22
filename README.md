@@ -9,7 +9,7 @@ A portfolio that is also a small pixel town. You walk around with your own chara
 - People and animals with their own places, swimming, surfing, dolphins, Santa in December
 - Plain HTML, CSS and JavaScript. No framework, no tracking, no external requests
 
-Move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. At the water, choose with left and right and confirm with Enter, or just walk away.
+Move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. At the water, choose with left and right and confirm with Enter, or just walk away. On phones and tablets there is a touch pad for walking and a Talk button; Whole town shows the map.
 
 ## Make your own
 

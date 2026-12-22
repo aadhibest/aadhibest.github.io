@@ -50,7 +50,34 @@
 .dots li{position:relative;padding-left:26px}.dots li::before{content:'';position:absolute;left:2px;top:.55em;width:12px;height:12px;background:linear-gradient(var(--rim),var(--rim)) 4px 0/4px 12px no-repeat,linear-gradient(var(--rim),var(--rim)) 0 4px/12px 4px no-repeat}
 .lab{position:absolute;left:0;top:0;z-index:5;font-family:'Jersey 15',monospace;font-size:16px;line-height:1;padding:5px 8px;background:#fff6dd;color:#4a2c1c!important;text-decoration:none;box-shadow:0 -3px 0 0 #4a2c1c,0 3px 0 0 #4a2c1c,-3px 0 0 0 #4a2c1c,3px 0 0 0 #4a2c1c;white-space:nowrap}
 .lab:hover{background:#ffce3a}
-@media (max-width:760px){.site{font-size:17px}.wrap{padding-left:18px;padding-right:18px}.nav .pf{padding:6px 12px!important;flex-wrap:nowrap!important;gap:8px!important}.nav .ava{width:44px!important;height:44px!important}.nav .l{font-size:17px}.nav nav{gap:0 12px!important;flex-wrap:nowrap!important}.nav .px-t{display:none}.nav .l:nth-of-type(3),.nav .l:nth-of-type(4){display:none}.nav .btn{font-size:0;gap:0;padding:4px 6px;min-height:44px;min-width:44px;justify-content:center}.lab{font-size:16px;padding:6px 8px}.sec{padding-top:80px}.site .wv{zoom:1.35}}
+.site .btn,.site a,.pad{-webkit-tap-highlight-color:transparent}.site .btn{touch-action:manipulation}
+.menu{display:none;position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:calc(100% + 14px);min-width:190px;display:flex;flex-direction:column;padding:10px 20px;z-index:30}
+/* touch controls in the town */
+.intro p{text-wrap:balance!important}[data-walk]>.intro{display:none}
+main>section:first-child{user-select:none;-webkit-user-select:none}
+.far{position:absolute;right:20px;bottom:44px;z-index:5;min-height:44px;padding:8px 18px}
+.pad,.talk{display:none;position:absolute;z-index:6}
+.pad{left:18px;bottom:22px;width:144px;height:144px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;opacity:.88;cursor:pointer;
+ background:linear-gradient(var(--card),var(--card)) 50% 50%/40px 128px no-repeat,linear-gradient(var(--card),var(--card)) 50% 50%/128px 40px no-repeat,linear-gradient(var(--ink),var(--ink)) 50% 50%/48px 136px no-repeat,linear-gradient(var(--ink),var(--ink)) 50% 50%/136px 48px no-repeat}
+.pad i{position:absolute;width:24px;height:24px;background:var(--ink)}
+.pad i:nth-child(1){left:60px;top:16px;clip-path:polygon(50% 15%,100% 80%,0 80%)}.pad i:nth-child(2){left:60px;bottom:16px;clip-path:polygon(50% 85%,100% 20%,0 20%)}
+.pad i:nth-child(3){left:16px;top:60px;clip-path:polygon(15% 50%,80% 0,80% 100%)}.pad i:nth-child(4){right:16px;top:60px;clip-path:polygon(85% 50%,20% 0,20% 100%)}
+.pad[data-dir~=ArrowUp] i:nth-child(1),.pad[data-dir~=ArrowDown] i:nth-child(2),.pad[data-dir~=ArrowLeft] i:nth-child(3),.pad[data-dir~=ArrowRight] i:nth-child(4){background:#ff5a4e}
+.talk{right:20px;bottom:84px;min-height:60px;min-width:84px;justify-content:center;font-size:24px}
+@media (pointer:coarse){.pad{display:block}.talk{display:inline-flex}.far{bottom:22px}[data-far]>.pad,[data-far]>.talk{display:none}
+ .lab::after{content:'';position:absolute;inset:-9px -5px}.site main p a:not(.btn){padding:11px 0}}
+@media (hover:none){.lift:hover{transform:none}}
+/* tablets: the menu stays in one row */
+@media (max-width:980px){.nav .pf{flex-wrap:nowrap!important;gap:2px 16px!important}.nav nav{flex-wrap:nowrap!important;gap:0 18px!important}.nav .btn{font-size:0;gap:0;padding:4px 6px;min-height:44px;min-width:44px;justify-content:center}.nav .menu .btn{font-size:19px;padding:4px 12px}}
+/* phones */
+@media (max-width:760px){.site{font-size:17px}.wrap{padding-left:18px;padding-right:18px}.nav .pf{padding:6px 12px!important}.nav .ava{width:44px!important;height:44px!important}.nav nav{gap:0 8px!important}.nav nav>.l{display:none}.menu{display:block}.nav .menu .pf{padding:8px 20px!important;gap:0!important}.menu .l{font-size:21px;padding:12px 0}
+ .lab{font-size:16px;padding:6px 8px}[data-far]>.lab{font-size:14px;padding:4px 5px}.sec{padding-top:80px}.site .wv{zoom:1.35}
+ .idx{grid-template-columns:1fr 1fr!important;gap:20px 16px!important}.idx>a{padding:14px 14px 16px!important}.idx h3{font-size:23px}.idx p{font-size:16px!important;line-height:1.4}.far,.talk{right:16px}.pad{left:14px}}
+@media (max-width:400px){.nav .pf>a .px-t{display:none}}
+/* a phone held sideways: one slim menu row, the intro makes room as soon as he walks */
+@media (max-height:520px) and (orientation:landscape){.nav{top:6px}.nav .pf{padding:2px 12px!important}.nav .ava{width:36px!important;height:36px!important}.nav .btn{min-height:40px}
+ .intro h1{font-size:32px!important}.intro p{font-size:15px!important;margin-top:8px!important;padding:5px 14px!important}[data-far]>.intro{display:none}.pad{bottom:14px;transform:scale(.9);transform-origin:0 100%}.far{bottom:14px}.talk{bottom:72px}.menu>div{max-height:70vh;overflow:auto}}
 @media (prefers-reduced-motion:reduce){.site *{animation:none!important;transition:none!important}}
 
 body{margin:0;background:#161a3f}
@@ -78,4 +105,4 @@ html{scroll-behavior:smooth}.site section[id]{scroll-margin-top:40px}
 @keyframes hop{40%{transform:translateY(-6px)}70%{transform:translateY(1px)}}
 .open{margin-top:-6px;padding:18px 20px 20px;background:var(--bg);box-shadow:inset 0 0 0 4px var(--gold);min-height:172px;display:flex;flex-direction:column;gap:8px}
 @media (max-width:760px){.gym{zoom:1.15}.case{padding:10px 2px;gap:0}}
-.site:not([data-go]) .dio{background-image:none}
+.site:not([data-go]) .lift .dio{background-image:none}

@@ -3,7 +3,7 @@ class Town extends Page {
   constructor(props) {
     super(props);
     const R = (k) => (el) => { this[k] = el; };
-    this.stageRef = R('stage'); this.cvRef = R('cv'); this.textRef = R('text'); this.bubRef = R('bub'); this.botRef = R('botBtn'); this.endRef = R('endEl'); this.askRef = R('ask');
+    this.stageRef = R('stage'); this.cvRef = R('cv'); this.textRef = R('text'); this.bubRef = R('bub'); this.botRef = R('botBtn'); this.endRef = R('endEl'); this.askRef = R('ask'); this.padRef = R('pad'); this.farRef = R('farBtn');
     this.W = TOWN.world; this.G = TOWN.walk; this.A = TOWN.assets; this.unpack(); this.HR = TOWN.poses; this.tiny = TOWN.previews;
     let mon = new Date().getMonth(); try { mon = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', month: 'numeric' }).format(new Date()) - 1; } catch (e) {} this.xmas = mon === 11 && !!this.A.map.xmas_day;
     if (this.xmas) { [this.G.by, this.G.sea, this.W.cuts, this.W.glow, this.A.cut, this.A.sea, this.A.am, this.A.noon].forEach((o) => { if (o && o.xmas) o.winter = o.xmas; else if (o === this.A.am || o === this.A.noon) delete o.winter; }); ['day', 'night'].forEach((t) => { this.A.map['winter_' + t] = this.A.map['xmas_' + t]; this.tiny['winter_' + t] = this.tiny['xmas_' + t] || this.tiny['winter_' + t]; }); }
@@ -35,7 +35,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   // walk map rows are packed, six squares to a character
   unpack() { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', n = this.G.cols; ['by', 'sea'].forEach((k) => Object.keys(this.G[k]).forEach((s) => { this.G[k][s] = this.G[k][s].map((r) => r.length === n ? r : r.replace(/./g, (c) => A.indexOf(c).toString(2).padStart(6, '0')).slice(0, n).replace(/0/g, '#').replace(/1/g, '.')); })); }
   componentDidMount() {
-    this.listen();
+    this.listen(); this.touch();
     this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.fit = () => this.layout(); this.ro = new ResizeObserver(this.fit);
     if (this.stage) { this.ro.observe(this.stage); const nb = this.stage.closest('.site').querySelector('.nav'); if (nb) this.ro.observe(nb); }
@@ -96,13 +96,24 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   layout() {
     if (!this.stage || !this.cv) return;
     const nv = this.stage.closest('.site').querySelector('.nav'), nh = nv ? nv.offsetHeight + 16 : 92, W = this.stage.clientWidth || 1440;
-    this.stage.style.marginTop = -nh + 'px'; const s0 = Math.max(W / 1440, 0.9), s = s0 * (this.state.far ? 1 : W < 760 ? 1.3 : 1.5); this.s = s;
-    if (this.text) this.text.style.paddingTop = nh + (W < 760 ? 16 : 4) + 'px';
-    const tb = this.text ? this.text.offsetHeight : 250; this.tb = tb; this.extra = Math.max(0, Math.ceil(tb / s0 - (this.W.titleRoom || 130)));
-    const H = Math.max(600, Math.min(Math.round((this.W.size[1] + this.extra) * s0), this.state.far ? 1e5 : Math.max(660, window.innerHeight || 1e5))); this.vw = W / s; this.vh = H / s; const k = Math.min(s * Math.min(2, window.devicePixelRatio || 1), Math.sqrt(2.5e6 / (this.vw * this.vh))); this.k = k;
+    const ih = window.innerHeight || 900, far = this.state.far, phone = W < 760, low = ih < 520 && W > ih;   // low: a phone held sideways
+    this.stage.toggleAttribute('data-far', !!far); this.stage.toggleAttribute('data-walk', ih < 620 && W < 1000 && !!this.walked && !far);
+    this.stage.style.marginTop = -nh + 'px'; const fit = W / 1440, s0 = Math.max(fit, 0.9), s = far ? (W < 1296 ? fit : s0) : s0 * (low ? 1.12 : phone ? 1.3 : 1.5); this.s = s; this.mini = !!far && s < 0.75;
+    if (this.text) this.text.style.paddingTop = nh + (low ? 0 : phone ? 16 : 4) + 'px';
+    let tb = (this.text && this.text.offsetHeight) || nh; if (this.farBtn) { const q = this.farBtn.style; if (this.mini) { q.top = tb + 10 + 'px'; q.bottom = 'auto'; tb += 66; } else { q.top = 'auto'; q.bottom = ''; } }
+    this.tb = tb; this.extra = Math.max(0, Math.ceil(tb / (far ? s : s0) - (this.W.titleRoom || 130)));
+    const full = Math.round((this.W.size[1] + this.extra) * (far ? s : s0)), H = far ? full : Math.max(low ? 300 : 480, Math.min(full, W < 1100 ? ih : Math.max(660, ih))); this.vw = W / s; this.vh = H / s; const k = Math.min(s * Math.min(2, window.devicePixelRatio || 1), Math.sqrt(2.5e6 / (this.vw * this.vh))); this.k = k;
     const cw = Math.round(this.vw * k), ch = Math.round(this.vh * k); if (this.cv.width !== cw || this.cv.height !== ch) { this.cv.width = cw; this.cv.height = ch; }
     if (H + 'px' !== this.state.stageH) this.setState({ stageH: H + 'px' });
     this.camTo(true); if (this.ready) this.frame(0); else { const t = this.tiny[this.key()], c = this.cv.style; if (t) { c.backgroundImage = 'url(' + t + ')'; c.backgroundRepeat = 'no-repeat'; c.backgroundSize = 1440 * s + 'px ' + this.W.size[1] * s + 'px'; c.backgroundPosition = -this.cam * s + 'px ' + -this.camY * s + 'px'; } }
+  }
+  // the touch pad: every direction under the thumb, also diagonally, without lifting it
+  touch() {
+    const p = this.pad; if (!p) return; let id = null; const set = (e) => { const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, a = Math.abs(x), b = Math.abs(y), L = []; if (Math.hypot(x, y) > 0.16) { const h = x > 0 ? 'ArrowRight' : 'ArrowLeft', v = y > 0 ? 'ArrowDown' : 'ArrowUp'; if (a > b) { if (b > a * 0.45) L.push(v); L.push(h); } else { if (a > b * 0.45) L.push(h); L.push(v); } } this.keys = L; this.aim(); p.setAttribute('data-dir', L.join(' ')); };
+    const end = (e) => { if (e.pointerId !== id) return; id = null; this.keys = []; this.held = null; p.setAttribute('data-dir', ''); };
+    p.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });   // no text selection, no scrolling under the thumb
+    p.addEventListener('pointerdown', (e) => { e.preventDefault(); id = e.pointerId; try { p.setPointerCapture(id); } catch (q) {} clearTimeout(this.hello); this.trip = (this.trip || 0) + 1; this.me.run = false; if (this.asking) this.tapT = this.tt; else this.nag = true; set(e); });
+    p.addEventListener('pointermove', (e) => { if (e.pointerId === id) set(e); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => p.addEventListener(n, end)); ['click', 'contextmenu'].forEach((n) => p.addEventListener(n, (e) => { e.preventDefault(); e.stopPropagation(); }));
   }
   // the camera stays close and follows him in both directions
   camTo(snap) {
@@ -162,7 +173,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   }
   // Enter or space: talk to whoever stands closest
   greet() {
-    const m = this.me, w = !!m.swim, D = (o) => Math.hypot(o.x - m.x, o.y - m.y), L = this.folk.filter((o) => !!o.wetNow === w && D(o) < (w ? 70 : 58)).map((o) => [D(o) + (o.met ? 40 : 0) + (this.who === o ? 40 : 0), () => this.chat(o)]).concat(w ? this.bathers.filter((o) => o.on && D(o) < 74).map((o) => [D(o), () => { o.met = true; this.talkT = 3.4; o.said = ((o.said === undefined ? -1 : o.said) + 1) % o.lines.length; this.say(o.lines[o.said], o, 4000); }]) : this.pets.filter((o) => D(o) < 44).map((o) => [D(o), () => { o.met = true; o.path = []; o.t = 0; o.wait = 3.5; o.happy = this.tt + 3; this.talkT = 2.4; this.say(o.dog ? 'Woof woof!' : 'Purrrr...', o, 2000); }])).sort((a, b) => a[0] - b[0]); if (L.length) L[0][1]();
+    const m = this.me, w = !!m.swim, D = (o) => Math.hypot(o.x - m.x, o.y - m.y), L = this.folk.filter((o) => !!o.wetNow === w && D(o) < (w ? 70 : 58)).map((o) => [D(o) + (o.met ? 40 : 0) + (this.who === o ? 40 : 0), () => this.chat(o)]).concat(w ? this.bathers.filter((o) => o.on && D(o) < 74).map((o) => [D(o), () => { o.met = true; this.talkT = 3.4; o.said = ((o.said === undefined ? -1 : o.said) + 1) % o.lines.length; this.say(o.lines[o.said], o, 4000); }]) : this.pets.filter((o) => D(o) < 44).map((o) => [D(o), () => { o.met = true; o.path = []; o.t = 0; o.wait = 3.5; o.happy = this.tt + 3; this.talkT = 2.4; this.say(o.dog ? 'Woof woof!' : 'Purrrr...', o, 2000); }])).sort((a, b) => a[0] - b[0]); if (L.length) L[0][1](); return L.length;
   }
   emote(n, sec) { const m = this.me; m.mode = 'emote'; m.em = n; m.t = 0; m.len = sec; m.d = 'd'; m.path = []; m.then = null; }
   hello5() {
@@ -195,6 +206,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     } else if (m.mode === 'keys') { m.mode = 'idle'; m.t = 0; }
     if (m.mode === 'idle' && !m.swim && !this.asking && m.d === 'd' && m.t > 7) { const E = ['thumbs_up', 'look_at_watch', 'cheer'], n = E[this.en = ((this.en === undefined ? -1 : this.en) + 1) % E.length]; this.emote(n, n === 'cheer' ? 1.9 : 2.6); }
     if (m.mode === 'idle' && !this.asking && m.d !== 'd' && m.t > 3) { m.d = 'd'; m.t = 0; }
+    if (!this.walked && (this.held || m.mode === 'walk')) { this.walked = true; if (window.innerHeight < 620) this.layout(); }
     // the robot flies along his exact path, a few steps behind
     if (m.x !== ox || m.y !== oy) { this.trail.push([m.x, m.y]); m.last = this.tt; if (m.swim && Math.hypot(m.x - ox, m.y - oy) > 0.05) m.sd = Math.abs(m.x - ox) * 1.15 >= Math.abs(m.y - oy) ? 'r' : m.y > oy ? 'd' : 'u'; }
     let left = 0; for (let i = this.trail.length - 1; i > 0; i--) left += Math.hypot(this.trail[i][0] - this.trail[i - 1][0], this.trail[i][1] - this.trail[i - 1][1]);
@@ -385,18 +397,21 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   }
   tags() {
     const s = this.s, W = this.stage.clientWidth, at = (el, x, y, ax, ay) => { if (!el) return; const w = el.offsetWidth, h = el.offsetHeight; let l = (x - this.cam) * s - w * ax; let t = (y - (this.camY || 0)) * s - h * ay; const float = el === this.bub || el === this.ask, off = l < -w || l > W || t < (this.tb || 0) - 4; if (float) { l = Math.max(12, Math.min(W - w - 14, l)); t = Math.max((this.tb || 0) + 6, t); } el.style.transform = 'translate(' + Math.round(l) + 'px,' + Math.round(t) + 'px)'; if (!float) el.style.visibility = off ? 'hidden' : 'visible'; };
-    Object.keys(this.lab).forEach((k) => { const q = this.W.buildings[k].tag; at(this.lab[k], q[0], q[1], 0.5, 1); });
-    if (this.botBtn) { this.botBtn.style.width = Math.max(44, 40 * s) + 'px'; this.botBtn.style.height = Math.max(48, 50 * s) + 'px'; at(this.botBtn, this.bot.x, this.bot.y + 2, 0.5, 1); }
+    if (this.mini) { const L = Object.keys(this.lab).filter((k) => this.lab[k]).map((k) => { const q = this.W.buildings[k].tag, e = this.lab[k], w = e.offsetWidth, h = e.offsetHeight; return { e, w, h, x: Math.max(6, Math.min(W - w - 6, q[0] * s - w / 2)), y: (q[1] - this.camY) * s - h + 6 }; }).sort((a, b) => a.y - b.y || a.x - b.x), P = [];
+      L.forEach((o) => { for (let n = 0; n < 6; n++) { const c = P.find((q) => o.x < q.x + q.w + 7 && q.x < o.x + o.w + 7 && o.y < q.y + q.h + 7 && q.y < o.y + o.h + 7); if (!c) break; o.y = c.y + c.h + 8; } P.push(o); o.e.style.transform = 'translate(' + Math.round(o.x) + 'px,' + Math.round(o.y) + 'px)'; o.e.style.visibility = 'visible'; }); }
+    else Object.keys(this.lab).forEach((k) => { const q = this.W.buildings[k].tag; at(this.lab[k], q[0], q[1], 0.5, 1); });
+    if (this.botBtn) { this.botBtn.style.width = Math.max(this.mini ? 24 : 44, 40 * s) + 'px'; this.botBtn.style.height = Math.max(this.mini ? 24 : 48, 50 * s) + 'px'; at(this.botBtn, this.bot.x, this.bot.y + 2, 0.5, 1); }
     if (this.asking) at(this.ask, this.me.x, this.me.y - 60, 0.5, 1);
     if (this.who) at(this.bub, this.who.x, this.who.y - 60, 0.5, 1);
   }
   renderVals() {
     const k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }, GY = TOWN.badges, q = this.state.gym;
     // every key that is down counts: the newest one gives the direction he looks, two together walk diagonally
-    const aim = () => { const L = this.keys || [], v = L.map((q) => k[q]), z = v[v.length - 1]; if (!z) { this.held = null; return; } const o = v.slice().reverse().find((q) => (q[0] === 0) !== (z[0] === 0)), r = o ? 0.7071 : 1; this.held = [(z[0] + (o ? o[0] : 0)) * r, (z[1] + (o ? o[1] : 0)) * r, z]; };
+    const aim = this.aim = () => { const L = this.keys || [], v = L.map((q) => k[q]), z = v[v.length - 1]; if (!z) { this.held = null; return; } const o = v.slice().reverse().find((q) => (q[0] === 0) !== (z[0] === 0)), r = o ? 0.7071 : 1; this.held = [(z[0] + (o ? o[0] : 0)) * r, (z[1] + (o ? o[1] : 0)) * r, z]; };
     return { ...this.themeVals(), ...Object.fromEntries(GY.flatMap((x, i) => [['gb' + i, () => this.setState({ gym: i })], ['gc' + i, i === q ? 'on' : 'off'], ['gp' + i, i === q ? 'true' : 'false']])), gName: GY[q][0], gText: GY[q][1], gList: GY[q][2], stageRef: this.stageRef, cvRef: this.cvRef, textRef: this.textRef, bubRef: this.bubRef, botRef: this.botRef, endRef: this.endRef, stageH: this.state.stageH, farLabel: this.state.far ? 'Come closer' : 'Whole town', farTap: (e) => { e.stopPropagation(); this.setState({ far: !this.state.far }); },
       ...Object.fromEntries(Object.keys(this.tagRefs).flatMap((n) => [['tag_' + n, this.tagRefs[n]], ['go_' + n, (e) => this.visit(n, e)]])),
       swimYes: (e) => { e.stopPropagation(); this.answer(true); }, swimNo: (e) => { e.stopPropagation(); this.answer(false); }, askRef: this.askRef,
+      padRef: this.padRef, farRef: this.farRef, talk: (e) => { e.stopPropagation(); clearTimeout(this.hello); this.hush(); if (!this.greet()) this.say('Nobody close enough to talk to.', this.me, 1800); },
       robot: (e) => { e.stopPropagation(); this.hello5(); },
       keyDown: (e) => {
         const K = e.key.length === 1 ? e.key.toLowerCase() : e.key, btn = e.target && e.target.tagName === 'BUTTON', ent = K === 'Enter' || K === ' ';

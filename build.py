@@ -74,7 +74,7 @@ def nav(home, up):
 <div class="pf rim" style="padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px">
 <a href="{up}index.html" aria-label="{ME['first_name']}, home" style="display: flex; align-items: center; gap: 12px"><span class="ava pix" aria-hidden="true" style="width: 48px; height: 48px"></span><span class="px-t" style="font-size: 24px">{ME['first_name']}</span></a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px">
-{a}<span style="display: flex; gap: 6px"><button type="button" class="btn" onClick="{{{{ nextSeason }}}}" aria-label="{{{{ seasonAria }}}}"><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span>{{{{ seasonLabel }}}}</button>
+{a}<details class="menu"><summary class="btn">Menu</summary><div class="pf rim" onClick="{{{{ shut }}}}">{a}</div></details><span style="display: flex; gap: 6px"><button type="button" class="btn" onClick="{{{{ nextSeason }}}}" aria-label="{{{{ seasonAria }}}}"><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span>{{{{ seasonLabel }}}}</button>
 <button type="button" class="btn" onClick="{{{{ toggle }}}}" aria-label="{{{{ themeAria }}}}"><span class="ico pix" aria-hidden="true" style="width: 28px; height: 28px; background-position: {{{{ icoPos }}}} 0"></span>{{{{ themeLabel }}}}</button></span>
 </nav>
 </div>
@@ -186,32 +186,34 @@ def home():
     rules = '\n'.join(film(p, '') for p in PROJECTS)
     write('index.html', head(ME['page_title'], ME['page_description'], '', rules, True) + nav(True, '') + f'''<main>
 <section ref="{{{{ stageRef }}}}" onClick="{{{{ onStage }}}}" onKeyDown="{{{{ keyDown }}}}" onKeyUp="{{{{ keyUp }}}}" onBlur="{{{{ blur }}}}" aria-label="A small seaside town" style="position: relative; height: {{{{ stageH }}}}; overflow: hidden; cursor: pointer; background: var(--tint); margin-top: -92px">
-<canvas ref="{{{{ cvRef }}}}" tabindex="0" aria-label="Seaside town. Click to walk, or use the arrow keys." style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block"></canvas>
-<div ref="{{{{ textRef }}}}" style="position: relative; pointer-events: none; padding: 98px 28px 0; max-width: 1300px; margin: 0 auto; text-align: center; color: #ffffff">
+<canvas ref="{{{{ cvRef }}}}" tabindex="0" aria-label="Seaside town. Tap or click to walk, or use the arrow keys." style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block"></canvas>
+<div ref="{{{{ textRef }}}}" class="intro" style="position: relative; pointer-events: none; padding: 98px 28px 0; max-width: 1300px; margin: 0 auto; text-align: center; color: #ffffff">
 <h1 style="font-size: clamp(42px, 6vw, 84px); text-shadow: {edge(3)},0 7px 0 {ink}">{ME['headline']}</h1>
 <p class="pf rim" style="display: inline-block; font-size: clamp(16px, 1.35vw, 19px); font-weight: 600; margin: 16px auto 0; padding: 10px 20px; color: var(--ink); line-height: 1.45">{ME['tagline']}</p>
 </div>
 {labs}
-<button type="button" class="btn" onClick="{{{{ farTap }}}}" style="position: absolute; right: 20px; bottom: 44px; z-index: 5; min-height: 44px; padding: 8px 18px">{{{{ farLabel }}}}</button>
+<div ref="{{{{ padRef }}}}" class="pad" role="group" aria-label="Walk" data-dir=""><i></i><i></i><i></i><i></i></div>
+<button type="button" class="btn gold talk" onClick="{{{{ talk }}}}">Talk</button>
+<button type="button" ref="{{{{ farRef }}}}" class="btn far" onClick="{{{{ farTap }}}}">{{{{ farLabel }}}}</button>
 <button type="button" ref="{{{{ botRef }}}}" onClick="{{{{ robot }}}}" aria-label="High five with the robot" style="position: absolute; left: 0; top: 0; z-index: 4; background: none; border: 0; padding: 0; cursor: pointer"></button>
 <div ref="{{{{ askRef }}}}" class="pf rim" role="dialog" aria-label="Question" style="position: absolute; left: 0; top: 0; z-index: 7; padding: 14px 18px; visibility: hidden; text-align: center"><p class="px-t" style="font-size: 21px">Wanna swim?</p><div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px"><button type="button" class="btn gold" onClick="{{{{ swimYes }}}}" style="min-height: 44px; padding: 8px 20px">Yes</button><button type="button" class="btn" onClick="{{{{ swimNo }}}}" style="min-height: 44px; padding: 8px 20px">No</button></div></div>
-<p ref="{{{{ bubRef }}}}" class="pf rim px-t" style="position: absolute; left: 0; top: 0; z-index: 6; margin: 0; font-size: 20px; padding: 12px 18px; max-width: 320px; line-height: 1.25; visibility: hidden; pointer-events: none"><span></span><span style="opacity: 0"></span></p>
+<p ref="{{{{ bubRef }}}}" class="pf rim px-t" style="position: absolute; left: 0; top: 0; z-index: 6; margin: 0; font-size: 20px; padding: 12px 18px; max-width: min(320px, calc(100vw - 48px)); line-height: 1.25; visibility: hidden; pointer-events: none"><span></span><span style="opacity: 0"></span></p>
 </section>
 
 <section class="wrap" style="padding-top: 72px"><div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch">
-<div style="flex: 2.2 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 24px">
+<div class="idx" style="flex: 2.2 1 min(560px, 100%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 24px">
 {menu}</div>
 <div class="pf rim col" style="flex: 1 1 280px; padding: 26px 28px; gap: 18px; background: var(--tint)"><h2 style="font-size: 32px">Right now</h2>{dots(ME['right_now'])}</div>
 </div></section>
 
 <section id="about" class="wrap sec"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 48px 56px">
-<div class="pf rim cap" style="flex: 0 1 440px; padding: 12px"><img src="{path(A['photo'])}" alt="{attr(A['photo_text'])}" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover"></div>
-<div class="prose" style="flex: 1 1 420px"><h2>A bit about me</h2>{''.join(f'<p>{t}</p>' for t in A['text'])}</div></div></section>
+<div class="pf rim cap" style="flex: 1 1 280px; max-width: 440px; padding: 12px"><img src="{path(A['photo'])}" alt="{attr(A['photo_text'])}" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover"></div>
+<div class="prose" style="flex: 1.5 1 350px"><h2>A bit about me</h2>{''.join(f'<p>{t}</p>' for t in A['text'])}</div></div></section>
 
 <section class="wrap sec col" style="gap: 32px"><h2>Trainer card</h2>
 <div class="pf rim cap" style="padding: clamp(28px, 3vw, 36px) clamp(18px, 3vw, 36px)"><div style="display: flex; flex-wrap: wrap; gap: 36px 44px; align-items: stretch">
-<div class="pf tcard" style="flex: 0 1 320px; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; padding: 26px 18px 14px"><div class="me"><img src="{path(T['figure'])}" alt="{attr(T['figure_text'])}" loading="lazy" decoding="async"><img class="bot" loading="lazy" src="{path(T['companion'])}" alt=""></div></div>
-<div class="col" style="flex: 1 1 min(540px, 100%); min-width: 0; gap: 30px">
+<div class="pf tcard" style="flex: 1 1 320px; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; padding: 26px 18px 14px"><div class="me"><img src="{path(T['figure'])}" alt="{attr(T['figure_text'])}" loading="lazy" decoding="async"><img class="bot" loading="lazy" src="{path(T['companion'])}" alt=""></div></div>
+<div class="col" style="flex: 99 1 min(480px, 100%); min-width: 0; gap: 30px">
 <div class="col" style="gap: 6px"><h3 style="font-size: 36px">{ME['name']}</h3><p>{T['subtitle']}</p></div>
 <div class="col" style="gap: 14px"><h3 style="font-size: 24px">Languages</h3><ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px 36px">{''.join(lang(i, *l) for i, l in enumerate(T['languages']))}</ul></div>
 <div class="col" style="gap: 14px; margin-top: auto"><h3 style="font-size: 24px">Skill badges</h3>
