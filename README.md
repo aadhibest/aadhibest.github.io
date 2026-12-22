@@ -1,15 +1,15 @@
 # pixel-game-portfolio
 
-A portfolio that is also a small pixel town. You walk around with your own character, a robot follows you, and every building leads to a section of the page.
+A portfolio that is also a small pixel town. It opens as an ordinary page with a side bar. Switch on **Game mode** and the town fills the window: you walk around with your own character, a robot follows you, and every building leads to a section.
 
 **Live:** https://aadhibest.github.io/pixel-game-portfolio
 
 - Four seasons and day or night, by Berlin time or by button, the same on all pages
 - Sun and moon move across the bay, shadows and reflections follow
-- People and animals with their own places, swimming, surfing, dolphins, Santa in December
+- People and animals with their own places, swimming, surfing, dolphins, Santa's sleigh on winter nights in December
 - Plain HTML, CSS and JavaScript. No framework, no tracking, no external requests
 
-Move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. At the water, choose with left and right and confirm with Enter, or just walk away. On phones and tablets there is a touch pad for walking and a Talk button; Whole town shows the map.
+In game mode, move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. Walk into a door (or tap its sign) and choose Yes to go inside; Back to town or Escape brings you out again. At the water, choose with left and right and confirm with Enter, or just walk away. On phones and tablets there is a touch pad for walking and a Talk button; Whole town shows the map.
 
 ## Make your own
 
@@ -25,7 +25,7 @@ Move with the arrow keys or WASD, or click where you want to go. Press Enter or 
 | `personal/profile.json` | Name, intro, about, languages, skill badges, work, education, papers, links | yes |
 | `personal/projects.json` | All project pages | yes |
 | `personal/character/` | Walking, swimming and head sprites, robot | yes |
-| `personal/photos/` | Photo and trainer card figure | yes |
+| `personal/photos/` | Waving figure on the front of the About me card | yes |
 | `personal/projects/` | Project animations, pictures and videos | yes |
 | `template/engine/` | Town, page engine, styles | only if you want to |
 | `template/sprites/` | People, animals, Christmas, icons | works for everybody |

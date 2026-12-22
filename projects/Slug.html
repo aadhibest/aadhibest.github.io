@@ -14,18 +14,19 @@
 <script src="../template/engine/site.js"></script>
 </head>
 <body>
-<div class="site" data-theme="day" data-season="spring" data-bind='[["attr", "data-theme", "", "theme", ""], ["attr", "data-season", "", "season", ""]]'><script>(()=>{const s=document.currentScript.parentNode,c=Page.prototype.pick.call(Page.prototype);s.dataset.theme=c.theme;s.dataset.season=c.season;})()</script>
+<div class="site" data-theme="day" data-season="spring" data-game="off" data-room="none" data-bind='[["attr", "data-theme", "", "theme", ""], ["attr", "data-season", "", "season", ""], ["attr", "data-game", "", "gameAttr", ""], ["attr", "data-room", "", "room", ""]]'><script>(()=>{const s=document.currentScript.parentNode,c=Page.prototype.pick.call(Page.prototype);s.dataset.theme=c.theme;s.dataset.season=c.season;s.dataset.game=c.game?'on':'off';})()</script>
 <div style="height: 12px"></div>
 <div class="nav wrap" style="padding-top: 4px">
-<div class="pf rim" style="padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px">
-<a href="../index.html" aria-label="Aadhithya, home" style="display: flex; align-items: center; gap: 12px"><span class="ava pix" aria-hidden="true" style="width: 48px; height: 48px"></span><span class="px-t" style="font-size: 24px">Aadhithya</span></a>
+<div class="pf rim bar" style="padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px">
+<a href="../index.html" aria-label="Aadhithya, home" style="display: flex; align-items: center; gap: 12px"><span class="ava pix" aria-hidden="true" style="width: 48px; height: 48px"></span><span class="px-t nm" style="font-size: 24px">Aadhithya</span></a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px">
 <a class="l" href="../index.html">Home</a>
 <a class="l" href="mailto:aadhibest.de@gmail.com">Email me</a>
 <details class="menu"><summary class="btn">Menu</summary><div class="pf rim" data-on='[["click", "shut"]]'><a class="l" href="../index.html">Home</a>
 <a class="l" href="mailto:aadhibest.de@gmail.com">Email me</a>
-</div></details><span style="display: flex; gap: 6px"><button type="button" class="btn" aria-label="Switch the season" data-on='[["click", "nextSeason"]]' data-bind='[["attr", "aria-label", "", "seasonAria", ""]]'><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span><span data-text="seasonLabel">Spring</span></button>
-<button type="button" class="btn" aria-label="Switch between day and night" data-on='[["click", "toggle"]]' data-bind='[["attr", "aria-label", "", "themeAria", ""]]'><span class="ico pix" aria-hidden="true" style="width: 28px; height: 28px; background-position: 0% 0" data-bind='[["style", "background-position", "", "icoPos", " 0"]]'></span><span data-text="themeLabel">Day</span></button></span>
+</div></details><span class="sw-row" style="display: flex; gap: 6px"><button type="button" class="btn game" aria-pressed="false" data-on='[["click", "toggleGame"]]' data-bind='[["attr", "aria-pressed", "", "gameOn", ""]]'>Game<span class="wide"> mode</span><span class="knob" aria-hidden="true"></span><span class="st"><span data-text="gameLabel">Off</span></span></button>
+<button type="button" class="btn" aria-label="Switch the season" data-on='[["click", "nextSeason"]]' data-bind='[["attr", "aria-label", "", "seasonAria", ""]]'><span class="sic pix" aria-hidden="true" style="width: 32px; height: 32px"></span><span class="sl"><span data-text="seasonLabel">Spring</span></span></button>
+<button type="button" class="btn" aria-label="Switch between day and night" data-on='[["click", "toggle"]]' data-bind='[["attr", "aria-label", "", "themeAria", ""]]'><span class="ico pix" aria-hidden="true" style="width: 28px; height: 28px; background-position: 0% 0" data-bind='[["style", "background-position", "", "icoPos", " 0"]]'></span><span class="tl"><span data-text="themeLabel">Day</span></span></button></span>
 </nav>
 </div>
 </div>

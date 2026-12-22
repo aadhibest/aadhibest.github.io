@@ -4,7 +4,7 @@
   "page_title": "Aadhithya Krishnakumar, AI and robotics",
   "page_description": "Portfolio of Aadhithya Krishnakumar: robotics, computer vision and generative AI.",
   "headline": "Hi, I'm Aadhithya.",
-  "tagline": "I build AI for machines that see and move. Robotics master's student at TU Dortmund, ex-Mercedes-Benz intern.",
+  "tagline": "I'm an AI and robotics engineer.",
   "email": "aadhibest.de@gmail.com",
   "links": [
     [
@@ -53,16 +53,7 @@
       "contact"
     ]
   ],
-  "right_now": [
-    "Finishing my master's in Dortmund",
-    "AI agents that control real robots",
-    "Robot learning: VLA models and imitation learning",
-    "A simulated humanoid that walks where you tell it",
-    "Improving my German beyond B1"
-  ],
   "about": {
-    "photo": "portrait.jpg",
-    "photo_text": "Aadhithya Krishnakumar sitting in front of a classic car",
     "text": [
       "I studied mechatronics in India, worked at Infosys for two years, and then moved to Dortmund to focus on robotics and AI.",
       "Most of my work is in computer vision and vision-language models: building the dataset, adapting the model, testing it, and getting it to run on real hardware. Lately, that also means giving AI agents a robot arm to work with.",
@@ -70,8 +61,8 @@
     ]
   },
   "trainer_card": {
-    "figure": "me-fig.webp",
-    "companion": "me-bot.webp",
+    "figure": "me-wave.webp",
+    "companion": "bot-wave.webp",
     "figure_text": "Pixel art of Aadhithya in a black jacket, red T-shirt and sunglasses, waving",
     "subtitle": "M.Sc. Automation and Robotics, TU Dortmund",
     "languages": [

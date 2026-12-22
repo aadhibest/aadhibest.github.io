@@ -10,27 +10,32 @@ class Page {
   }
   // one season and one time for the whole website: a choice is kept for 12 hours and sent to every open page
   pick() {
-    const n = this.berlin(), c = this.saved(); return { season: c.season || n.season, theme: c.theme || n.theme };
+    const n = this.berlin(), c = this.saved(); return { season: c.season || n.season, theme: c.theme || n.theme, game: !!c.game };
   }
   saved() {
-    let c = window.__akChoice || null; [() => localStorage, () => sessionStorage].forEach((f) => { try { const q = JSON.parse(f().getItem('ak-choice')); if (q && (!c || q.at > c.at)) c = q; } catch (e) {} });
-    if (!c || Date.now() - c.at > 432e5) return {}; return { season: ['winter', 'spring', 'summer', 'autumn'].includes(c.season) ? c.season : null, theme: c.theme === 'day' || c.theme === 'night' ? c.theme : null, at: c.at };
+    let c = window.__akChoice || null; [() => localStorage, () => sessionStorage, () => ({ getItem: () => (window.name.startsWith('ak:') ? window.name.slice(3) : null) })].forEach((f) => { try { const q = JSON.parse(f().getItem('ak-choice')); if (q && (!c || q.at > c.at)) c = q; } catch (e) {} });
+    if (!c || Date.now() - c.at > 432e5) return {}; return { season: ['winter', 'spring', 'summer', 'autumn'].includes(c.season) ? c.season : null, theme: c.theme === 'day' || c.theme === 'night' ? c.theme : null, game: c.game === true, at: c.at };
   }
   choose(o) {
-    const c = { ...this.saved(), ...o, at: Date.now() }; window.__akChoice = c; [() => localStorage, () => sessionStorage].forEach((f) => { try { f().setItem('ak-choice', JSON.stringify(c)); } catch (e) {} });
+    const c = { ...this.saved(), ...o, at: Date.now() }; window.__akChoice = c; let kept = false; [() => localStorage, () => sessionStorage].forEach((f) => { try { f().setItem('ak-choice', JSON.stringify(c)); kept = true; } catch (e) {} }); if (!kept) try { window.name = 'ak:' + JSON.stringify(c); } catch (e) {}
     this.setState(o); try { window.dispatchEvent(new CustomEvent('ak-choice', { detail: c })); } catch (e) {} try { if (this.bc) this.bc.postMessage(c); } catch (e) {}
   }
   listen() {
-    this.follow = () => { const c = this.pick(), s = this.state; if (c.season !== s.season || c.theme !== s.theme) this.setState({ season: c.season, theme: c.theme }); };
+    this.follow = () => { const c = this.pick(), s = this.state; if (c.season !== s.season || c.theme !== s.theme || c.game !== s.game) this.setState({ season: c.season, theme: c.theme, game: c.game, ...(c.game !== s.game && this.isTown ? { room: '' } : {}) }); };
     this.heard = (e) => { if (e && e.data && e.data.at) window.__akChoice = e.data; this.follow(); };
     ['ak-choice', 'storage', 'pageshow', 'focus'].forEach((n) => window.addEventListener(n, this.follow)); document.addEventListener('visibilitychange', this.follow);
     try { this.bc = new BroadcastChannel('ak-choice'); this.bc.onmessage = this.heard; } catch (e) {} this.clock = setInterval(this.follow, 60000); this.follow();
   }
   unlisten() { ['ak-choice', 'storage', 'pageshow', 'focus'].forEach((n) => window.removeEventListener(n, this.follow)); document.removeEventListener('visibilitychange', this.follow); if (this.bc) this.bc.close(); clearInterval(this.clock); }
+  toggleGame() {
+    const on = !this.state.game; if (this.isTown) this.leaveRoom(); if (on && this.isTown) this.shrinkIn(); this.choose({ game: on });
+    if (on && !this.isTown) { const home = document.querySelector('.nav a'); if (home) home.click(); }
+  }
   slide(e, d) { const s = e.currentTarget.closest('.gal').querySelector('.strip'), w = s.querySelector('.shot').offsetWidth + 24, m = s.scrollWidth - s.clientWidth; let x = s.scrollLeft + d * w; if (d > 0 && s.scrollLeft > m - 12) x = 0; if (d < 0 && s.scrollLeft < 12) x = m; s.scrollTo({ left: x, behavior: 'smooth' }); }
   themeVals() {
     const day = this.state.theme === 'day', L = ['winter', 'spring', 'summer', 'autumn'], N = L[(L.indexOf(this.state.season) + 1) % 4];
     return { shut: (e) => { const d = e.currentTarget.closest('details'); if (d) d.open = false; }, galPrev: (e) => this.slide(e, -1), galNext: (e) => this.slide(e, 1), theme: this.state.theme, season: this.state.season, themeLabel: day ? 'Day' : 'Night', themeAria: day ? 'It is day. Switch to night' : 'It is night. Switch to day', icoPos: day ? '0%' : '100%', seasonLabel: this.state.season[0].toUpperCase() + this.state.season.slice(1), seasonAria: 'It is ' + this.state.season + '. Switch to ' + N,
+      gameAttr: this.state.game ? 'on' : 'off', room: this.state.room || 'none', gameOn: this.state.game ? 'true' : 'false', gameLabel: this.state.game ? 'On' : 'Off', toggleGame: (e) => { if (e) e.stopPropagation(); this.toggleGame(); },
       toggle: () => { const t = day ? 'night' : 'day'; this.choose({ theme: t }); }, nextSeason: () => { this.choose({ season: N }); } };
   }
   renderVals() { return this.themeVals(); }
