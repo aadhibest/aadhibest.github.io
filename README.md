@@ -94,3 +94,7 @@ Then remove the magenta and scale the figures into the cells.
 
 Code and everything in `template/`: MIT, see [LICENSE](LICENSE). Fonts: SIL Open Font License.
 Everything in `personal/` (my texts, photos, character and project pictures) belongs to me. Please replace it in your copy.
+
+## Author
+
+Built by [Aadhithya Krishnakumar](https://github.com/aadhibest).
