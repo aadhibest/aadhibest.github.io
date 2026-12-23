@@ -202,13 +202,13 @@
         },
         {
           "project": "RobotCell",
-          "title": "Robot cell run by AI agents",
+          "title": "Agentic Robot Control for Autonomous Electronics Assembly",
           "subtitle": "UR3e, MCP, YOLO26, Jetson",
           "text": "Agents read an order, plan the assembly and move two robot arms."
         },
         {
           "project": "CircuitVLM",
-          "title": "Models that read circuits",
+          "title": "Multimodal Agent for PCB Design and Analysis",
           "subtitle": "Granite Vision, Qwen2.5-VL, LoRA",
           "text": "Five fine-tuned models that describe circuit diagrams and signal graphs."
         },
