@@ -5,7 +5,7 @@ class Town extends Page {
     const R = (k) => (el) => { this[k] = el; };
     this.stageRef = R('stage'); this.hoRef = R('ho'); this.cvRef = R('cv'); this.textRef = R('text'); this.bubRef = R('bub'); this.botRef = R('botBtn'); this.endRef = R('endEl'); this.askRef = R('ask'); this.padRef = R('pad'); this.farRef = R('farBtn');
     this.W = TOWN.world; this.G = TOWN.walk; this.A = TOWN.assets; this.unpack(); this.HR = TOWN.poses; this.tiny = TOWN.previews;
-    let mon = new Date().getMonth(); try { mon = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', month: 'numeric' }).format(new Date()) - 1; } catch (e) {} this.xmas = mon === 11 && !!this.A.map.xmas_day;
+    const mon = new Date().getMonth(); this.xmas = mon === 11 && !!this.A.map.xmas_day;
     if (this.xmas) { [this.G.by, this.G.sea, this.W.cuts, this.W.glow, this.W.bay, this.A.cut, this.A.sea, this.A.am, this.A.noon].forEach((o) => { if (o && o.xmas) o.winter = o.xmas; else if (o === this.A.am || o === this.A.noon) delete o.winter; }); ['day', 'night'].forEach((t) => { this.A.map['winter_' + t] = this.A.map['xmas_' + t]; this.tiny['winter_' + t] = this.tiny['xmas_' + t] || this.tiny['winter_' + t]; }); }
     this.lab = {}; this.tagRefs = {}; Object.keys(this.W.buildings).forEach((k) => { this.tagRefs[k] = (el) => { this.lab[k] = el; }; });
     this.img = {}; this.s = 1; this.cam = 0; this.tt = 0; this.extra = 0;
@@ -227,9 +227,9 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   // everything he can walk behind: the same pixels as the map, cut out with a mask
   cuts(n, s) { const own = this.live === n && this.base, m = own ? this.base : this.img['map_' + n], a = this.img['cut_' + s], o = this.img['props_' + n]; if (!m || !a || (o && !own)) return; const L = this.W.cuts ? this.W.cuts[s] || this.W.props : this.W.props, B = own ? this.bs() : 1, Z = this.bs(); this.img['props_' + n] = L.map((p, i) => { const old = o && o[i] && o[i].c, c = old || document.createElement('canvas'); if (!old) { c.width = p.w * Z; c.height = p.h * Z; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.drawImage(a, p.ax, p.ay, p.w, p.h, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(m, p.x * B, p.y * B, p.w * B, p.h * B, 0, 0, c.width, c.height); return { p, c }; }); }
   drawEnd(k) { k = k || this.live; const e = this.endEl, m = this.img['map_' + k]; if (!e || !m) return; const c = e.getContext('2d'); c.fillStyle = this.W.skyTop[k]; c.fillRect(0, 0, 1440, 420); c.drawImage(m, 0, 0, 1440, 190, 0, 230, 1440, 190); }
-  // sun and moon rise on the right and set on the left, by Berlin's clock; p goes from 0 to 1
+  // sun and moon rise on the right and set on the left, by the visitor's clock; p goes from 0 to 1
   clockP() {
-    let h = new Date().getHours() + new Date().getMinutes() / 60; try { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()); h = +p.find((q) => q.type === 'hour').value + p.find((q) => q.type === 'minute').value / 60; } catch (e) {}
+    let h = new Date().getHours() + new Date().getMinutes() / 60;
     const [a, b] = { winter: [8, 17], spring: [6, 20], summer: [5, 22], autumn: [7, 18] }[this.state.season], day = h >= a && h < b, want = this.state.theme === 'day'; if (day !== want) h = (h + 12) % 24;
     const p = want ? (h - a) / (b - a) : ((h - b + 24) % 24) / (24 - b + a); return Math.max(0.05, Math.min(0.95, p));
   }

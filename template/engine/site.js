@@ -12,15 +12,17 @@
 class Page {
   constructor() { this.state = this.pick(); }
   setState(o) { Object.assign(this.state, o); if (this.due) return; this.due = true; queueMicrotask(() => { this.due = false; this.draw(); if (this.componentDidUpdate) this.componentDidUpdate(); }); }
-  berlin() {
-    let mo = new Date().getMonth(), h = new Date().getHours();
-    try { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', month: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()); mo = +p.find((q) => q.type === 'month').value - 1; h = +p.find((q) => q.type === 'hour').value; } catch (e) {}
+  local() {
+    // the visitor's own date and clock; south of the equator the seasons run the other way round
+    const now = new Date(); let mo = now.getMonth(), tz = ''; const h = now.getHours();
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (/^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Port_Moresby|Efate|Guadalcanal|Norfolk|Rarotonga|Tahiti)$|^America\/(Argentina\/|Buenos_Aires|Cordoba|Mendoza|Catamarca|Jujuy|Sao_Paulo|Bahia|Recife|Fortaleza|Maceio|Araguaina|Campo_Grande|Cuiaba|Porto_Velho|Rio_Branco|Santiago|Punta_Arenas|Montevideo|Asuncion|La_Paz|Lima)|^Africa\/(Johannesburg|Maseru|Mbabane|Windhoek|Gaborone|Harare|Maputo|Lusaka|Blantyre|Luanda|Lubumbashi)$|^Atlantic\/Stanley$|^Indian\/(Mauritius|Reunion|Antananarivo)$/.test(tz)) mo = (mo + 6) % 12;
     const season = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][mo], light = { winter: [8, 17], spring: [6, 20], summer: [5, 22], autumn: [7, 18] }[season];
     return { season, theme: h >= light[0] && h < light[1] ? 'day' : 'night' };
   }
   // one season and one time for the whole website: a choice follows you from page to page and is sent to every open page
   pick() {
-    const n = this.berlin(), c = this.saved(); return { season: c.season || n.season, theme: c.theme || n.theme, game: !!c.game };
+    const n = this.local(), c = this.saved(); return { season: c.season || n.season, theme: c.theme || n.theme, game: !!c.game };
   }
   saved() {
     let c = window.__akChoice || null; [() => sessionStorage, () => ({ getItem: () => (window.name.startsWith('ak:') ? window.name.slice(3) : null) })].forEach((f) => { try { const q = JSON.parse(f().getItem('ak-choice')); if (q && (!c || q.at > c.at)) c = q; } catch (e) {} });

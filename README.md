@@ -4,7 +4,7 @@ A portfolio that is also a small pixel town. It opens as an ordinary page with a
 
 **Live:** https://aadhibest.github.io
 
-- Four seasons and day or night, by Berlin time or by button, the same on all pages
+- Four seasons and day or night, by the visitor's own date and clock or by button, the same on all pages
 - Sun and moon move across the bay, shadows and reflections follow, and the lighthouse beam turns at night
 - The ordinary page has the town behind it too, in the same season and time
 - Autumn covers the ground in leaves, with heaps that scatter when you run through them
