@@ -8,7 +8,7 @@ personal/   your texts, pictures and character   (change these)
 template/   engine, town, people, animals, fonts (shared, works for everybody)
 index.html and projects/ are written by this script. Do not edit them by hand.
 """
-import html, json, os, re, sys
+import hashlib, html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
@@ -40,6 +40,10 @@ def film(p, up):
     a = p['animation']
     return f".d-{p['id']}{{background-image:url({path(a['file'], up)});background-size:{a['frames'] * 100}% 100%;animation:film {a['seconds']}s steps({a['frames']},jump-none) infinite}}"
 
+def ver(path, up=''):
+    # the address changes whenever the file does, so a browser never runs a saved older copy
+    return up + path + '?v=' + hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
+
 def head(title, text, up, rules, preload):
     boot = "(()=>{const s=document.currentScript.parentNode,c=Page.prototype.pick.call(Page.prototype);s.dataset.theme=c.theme;s.dataset.season=c.season;s.dataset.game=c.game?'on':'off';"
     if preload:
@@ -58,9 +62,9 @@ def head(title, text, up, rules, preload):
 <meta property="og:description" content="{attr(text)}">
 <link rel="icon" href="{icon}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="{path('jersey-15.woff2', up)}">
-<link rel="stylesheet" href="{up}template/engine/site.css">
+<link rel="stylesheet" href="{ver('template/engine/site.css', up)}">
 <style>{rules}</style>
-<script src="{up}template/engine/site.js"></script>
+<script src="{ver('template/engine/site.js', up)}"></script>
 {files}</head>
 <body>
 <div class="site" data-theme="{{{{ theme }}}}" data-season="{{{{ season }}}}" data-game="{{{{ gameAttr }}}}" data-room="{{{{ room }}}}"><script>{boot}</script>
@@ -239,11 +243,11 @@ def home():
 </main>
 </div>
 <script>const TOWN=TOWN_DATA_HERE</script>
-<script src="template/engine/town.js"></script>
+<script src="TOWN_SCRIPT_HERE"></script>
 </body>
 </html>
 ''')
-    page = open('index.html', encoding='utf-8').read().replace('TOWN_DATA_HERE', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+    page = open('index.html', encoding='utf-8').read().replace('TOWN_SCRIPT_HERE', ver('template/engine/town.js')).replace('TOWN_DATA_HERE', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     open('index.html', 'w', encoding='utf-8', newline='\n').write(page)
 
 for f in os.listdir('projects') if os.path.isdir('projects') else []:
