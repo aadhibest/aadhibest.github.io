@@ -23,6 +23,11 @@
   "contact_title": "Building a robot? Say hello.",
   "menu": [
     [
+      "Experience &amp; Education",
+      "Work experience and education.",
+      "resume"
+    ],
+    [
       "Projects",
       "My four main projects, from factory to train station.",
       "projects"
@@ -41,11 +46,6 @@
       "Research",
       "Two papers.",
       "research"
-    ],
-    [
-      "Experience &amp; Education",
-      "Work experience and education.",
-      "resume"
     ],
     [
       "Contact",
