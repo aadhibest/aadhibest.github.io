@@ -6,7 +6,7 @@ A portfolio that is also a small pixel town. It opens as an ordinary page with a
 
 - Four seasons and day or night, by Berlin time or by button, the same on all pages
 - Sun and moon move across the bay, shadows and reflections follow
-- People and animals with their own places, swimming, surfing, dolphins, Santa's sleigh on winter nights in December
+- People and animals with their own places, swimming, diving, ice skating on the frozen sea in winter, surfing, dolphins, Santa's sleigh on winter nights in December
 - Plain HTML, CSS and JavaScript. No framework, no tracking, no external requests
 
 In game mode, move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. Walk into a door (or tap its sign) and choose Yes to go inside; Back to town or Escape brings you out again. At the water, choose with left and right and confirm with Enter, or just walk away. On phones and tablets there is a touch pad for walking and a Talk button; Whole town shows the map.
@@ -50,7 +50,17 @@ Transparent WebP or PNG (if you use PNG, rename the files in `template/world/tow
 | 5 | standing, breathing, wave low, wave high |
 | 6 | thumbs up, cheering, high five, looking at the watch |
 
-**`swim_plain`, `swim_winter`**: 4 columns, 5 rows, cells of 76 x 68 px, water line at y = 44. Rows: right, floating, diving, towards the viewer, away.
+**`swim_spring`, `swim_summer`, `swim_autumn`**: cells of 80 x 72 px, water line at y = 44.
+
+| Row | Frames |
+|---|---|
+| 1 | front crawl seen from the side (8) |
+| 2 | swimming towards the viewer (4) |
+| 3 | swimming away (4) |
+| 4 | treading water and talking (4) |
+| 5 to 7 | dive seen from the side, the front and the back (4 each) |
+
+**`swim_winter`**: ice skating on the frozen sea, cells of 80 x 72 px, feet at y = 66. Rows of 4: right, towards the viewer, away, then standing, standing side on, spin, wobble.
 
 **`robot`, `robot_winter`**: 4 columns, 5 rows, cells of 42 x 46 px. Rows: front, back, right, left, waving.
 
