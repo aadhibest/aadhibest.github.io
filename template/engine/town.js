@@ -6,13 +6,14 @@ class Town extends Page {
     this.stageRef = R('stage'); this.hoRef = R('ho'); this.cvRef = R('cv'); this.textRef = R('text'); this.bubRef = R('bub'); this.botRef = R('botBtn'); this.endRef = R('endEl'); this.askRef = R('ask'); this.padRef = R('pad'); this.farRef = R('farBtn');
     this.W = TOWN.world; this.G = TOWN.walk; this.A = TOWN.assets; this.unpack(); this.HR = TOWN.poses; this.tiny = TOWN.previews;
     const mon = new Date().getMonth(); this.xmas = mon === 11 && !!this.A.map.xmas_day;
-    if (this.xmas) { [this.G.by, this.G.sea, this.W.cuts, this.W.glow, this.W.bay, this.A.cut, this.A.sea, this.A.am, this.A.noon].forEach((o) => { if (o && o.xmas) o.winter = o.xmas; else if (o === this.A.am || o === this.A.noon) delete o.winter; }); ['day', 'night'].forEach((t) => { this.A.map['winter_' + t] = this.A.map['xmas_' + t]; this.tiny['winter_' + t] = this.tiny['xmas_' + t] || this.tiny['winter_' + t]; }); }
+    if (this.xmas) { [this.G.by, this.G.sea, this.W.cuts, this.W.glow, this.W.solid, this.A.cut, this.A.sea, this.A.am, this.A.noon].forEach((o) => { if (o && o.xmas) o.winter = o.xmas; else if (o === this.A.am || o === this.A.noon) delete o.winter; }); ['day', 'night'].forEach((t) => { this.A.map['winter_' + t] = this.A.map['xmas_' + t]; this.tiny['winter_' + t] = this.tiny['xmas_' + t] || this.tiny['winter_' + t]; }); }
     this.lab = {}; this.tagRefs = {}; Object.keys(this.W.buildings).forEach((k) => { this.tagRefs[k] = (el) => { this.lab[k] = el; }; });
     this.img = {}; this.s = 1; this.cam = 0; this.tt = 0; this.extra = 0;
     const p = this.W.square;
     this.me = { x: p[0], y: p[1], d: 'd', mode: 'idle', t: 0, walk: 0, path: [], rest: 0 };
     this.bot = { x: p[0] + 42, y: p[1] + 2, d: 'd', mode: 'follow', t: 0 }; this.trail = [];
-    this.spray = []; this.bathers = [{ lines: ['Come on in, the water is great!', 'Do your glasses float?'] }, { lines: ['Nice stroke! And with sunglasses on, respect.', 'This ring is the best thing I ever bought.'] }, { surf: 1, r: 40, lines: ['Did you see that wave?', 'You should try this. Your robot can hold the board!'] }, { surf: 1, r: 40, lines: ['Hey, cool swimmer! Race you to the pier?', 'The best waves come from the lighthouse.'] }, { surf: 1, r: 40, lines: ['Is your robot waterproof?', 'Paddling out is the hard part. Then you fly!'] }]; this.parts = []; this.puffs = []; this.drops = []; this.flies = [...Array(46)].map((_, i) => ({ x: 40 + Math.random() * 1360, y: 200 + Math.random() * 760, p: Math.random() * 6.3, q: 0.6 + Math.random() * 0.9 }));
+    this.seals = [{ x: 1010, y: 296 }, { x: 1165, y: 606, flip: true }].map((o, n) => Object.assign(o, { hx: o.x, hy: o.y, rx: 32, ry: 11, act: null, next: n, met: false }));
+    this.spray = []; this.bathers = [{ lines: ['Come on in, the water is great!', 'Do your glasses float?'] }, { lines: ['Nice stroke! And with sunglasses on, respect.', 'This ring is the best thing I ever bought.'] }, { surf: 1, r: 40, lines: ['Did you see that wave?', 'You should try this. Your robot can hold the board!'] }, { surf: 1, r: 40, lines: ['Hey, cool swimmer! Race you to the pier?', 'The best waves come from the lighthouse.'] }, { surf: 1, r: 40, lines: ['Is your robot waterproof?', 'Paddling out is the hard part. Then you fly!'] }]; this.bathers.forEach((o, n) => { o.rx = n < 2 ? 20 : 30; o.ry = n < 2 ? 8 : 10; }); this.parts = []; this.puffs = []; this.drops = []; this.flies = [...Array(46)].map((_, i) => ({ x: 40 + Math.random() * 1360, y: 200 + Math.random() * 760, p: Math.random() * 6.3, q: 0.6 + Math.random() * 0.9 }));
     const spots = Object.values(this.W.buildings).map((b) => [b.door[0], b.door[1] + 16]).concat(this.W.spots || []); this.spots = spots;
     this.folk = [0, 1, 2, 3, 4, 5].map((i) => { const q = spots[(i * 3 + 1) % spots.length]; return { i, x: q[0], y: q[1], d: 'd', t: -i * 0.7, wait: 1 + i * 0.6, walk: 0, path: [], v: [44, 34, 48, 62, 66, 46, 50, 42, 58, 40][i], z: 1, trips: 1 + i % 3 }; });
     // what people do, by season: row on the activity sheet, who, where, how fast; go = on the move, sea = in the water
@@ -206,7 +207,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   }
   unwire() { if (this.veil) { this.veil.remove(); this.veil = null; } window.removeEventListener('scroll', this.onScroll); window.removeEventListener('popstate', this.onPop); window.removeEventListener('pageshow', this.onShow); window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKeyUp); document.removeEventListener('click', this.onPress); window.removeEventListener('blur', this.drop); window.removeEventListener('resize', this.fit); document.documentElement.style.overflow = ''; }
   // everybody else joins as soon as their pictures are there
-  rest(s) { const A = this.A, L = [[A.npc[s], 'npc_' + s], [A.act[s], 'act_' + s], [A.pets, 'pets'], [A.birds, 'birds'], [A.wild, 'wild'], [A.swim[s], 'swim_' + s]]; if (s === 'summer') L.push([A.beach, 'beach']); if (this.xmas && s === 'winter') L.push([A.santa_fly, 'santa_fly'], [A.santa_vert, 'santa_vert'], [A.gifts, 'gifts']); return Promise.all(L.map((q) => this.pic(q[0], q[1]))); }
+  rest(s) { const A = this.A, L = [[A.npc[s], 'npc_' + s], [A.act[s], 'act_' + s], [A.pets, 'pets'], [A.birds, 'birds'], [A.wild, 'wild'], [A.swim[s], 'swim_' + s]]; if (s === 'summer') L.push([A.beach, 'beach']); if (s === 'winter') L.push([A.seals, 'seals']); if (this.xmas && s === 'winter') L.push([A.santa_fly, 'santa_fly'], [A.santa_vert, 'santa_vert'], [A.gifts, 'gifts']); return Promise.all(L.map((q) => this.pic(q[0], q[1]))); }
   // fetch the other pictures quietly, so that a switch is instant
   ahead() { return Promise.resolve(); }
   componentWillUnmount() { this.unlisten(); this.unwire(); cancelAnimationFrame(this.raf); clearTimeout(this.later); clearTimeout(this.lazy); clearTimeout(this.bt); clearTimeout(this.hello); clearTimeout(this.pre); clearInterval(this.ty); if (this.ro) this.ro.disconnect(); if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq); }
@@ -223,7 +224,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   // another season, other ground: if he is now inside something, or in the ice, he steps to the nearest open spot
   settle() { const m = this.me; if (!m) return; const C = this.G.cell, kind = m.swim ? 'sea' : 'by', row = this.G[kind][this.state.season][Math.floor(m.y / C)];
     if (this.asking === 'swim' && this.ask) this.ask.querySelector('p').textContent = this.swimText();
-    if (row && row[Math.floor(m.x / C)] === '.') return; const q = this.close(kind, m.x, m.y); if (!q) return; if (this.asking) this.hush(); m.x = q[0]; m.y = q[1]; m.path = []; m.then = null; m.mode = 'idle'; this.bot.x = m.x + 34; this.bot.y = m.y + 2; this.trail = []; }
+    if (row && row[Math.floor(m.x / C)] === '.') { this.unstick(); return; } const q = this.close(kind, m.x, m.y); if (!q) return; if (this.asking) this.hush(); m.x = q[0]; m.y = q[1]; m.path = []; m.then = null; m.mode = 'idle'; this.bot.x = m.x + 34; this.bot.y = m.y + 2; this.trail = []; }
   // everything he can walk behind: the same pixels as the map, cut out with a mask
   cuts(n, s) { const own = this.live === n && this.base, m = own ? this.base : this.img['map_' + n], a = this.img['cut_' + s], o = this.img['props_' + n]; if (!m || !a || (o && !own)) return; const L = this.W.cuts ? this.W.cuts[s] || this.W.props : this.W.props, B = own ? this.bs() : 1, Z = this.bs(); this.img['props_' + n] = L.map((p, i) => { const old = o && o[i] && o[i].c, c = old || document.createElement('canvas'); if (!old) { c.width = p.w * Z; c.height = p.h * Z; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.drawImage(a, p.ax, p.ay, p.w, p.h, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(m, p.x * B, p.y * B, p.w * B, p.h * B, 0, 0, c.width, c.height); return { p, c }; }); }
   drawEnd(k) { k = k || this.live; const e = this.endEl, m = this.img['map_' + k]; if (!e || !m) return; const c = e.getContext('2d'); c.fillStyle = this.W.skyTop[k]; c.fillRect(0, 0, 1440, 420); c.drawImage(m, 0, 0, 1440, 190, 0, 230, 1440, 190); }
@@ -302,11 +303,22 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     this.cam = e ? c : this.cam + (c - this.cam) * 0.075; this.camY = e ? y : this.camY + (y - this.camY) * 0.075;
   }
   // walking: breadth-first search on an 16 px grid, then straight lines where possible
-  free(x, y) { this.G.grid = this.over || (this.wet ? this.G.sea : this.G.by)[this.state.season]; const r = Math.floor(y / this.G.cell), c = Math.floor(x / this.G.cell), g = this.G.grid[r]; return !!g && g[c] === '.'; }
+  // things that stand in the water or on the ice: each is solid exactly where it meets the surface
+  hard(x, y) {
+    const L = (this.W.solid || {})[this.state.season] || [];
+    for (const p of L) { if (!p.box) { const X = p.map((q) => q[0]), Y = p.map((q) => q[1]); p.box = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; } const b = p.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue;
+      let sign = 0, i = 0; for (; i < p.length; i++) { const a = p[i], z = p[(i + 1) % p.length], v = (z[0] - a[0]) * (y - a[1]) - (z[1] - a[1]) * (x - a[0]); if (v) { if (sign && v > 0 !== sign > 0) break; sign = v; } } if (i === p.length) return true; }
+    // a seal lying still is as solid as a rock
+    return this.state.season === 'winter' && (this.seals || []).some((o) => o.act !== 'slide' && Math.hypot((x - o.x) / o.rx, (y - o.y + 4) / o.ry) < 1);
+  }
+  raw(kind, x, y) { const r = this.G[kind][this.state.season][Math.floor(y / this.G.cell)]; return !!r && r[Math.floor(x / this.G.cell)] === '.'; }
+  // if something solid is where he is (a jump in, a change of season), he moves just clear of it
+  unstick() { const m = this.me; if (!m.swim || !this.hard(m.x, m.y)) return; for (let r = 2; r <= 60; r += 2) for (let n = 0; n < 24; n++) { const a = n * Math.PI / 12, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (this.raw('sea', x, y) && !this.hard(x, y)) { m.x = x; m.y = y; return; } } }
+  free(x, y) { if (this.wet && this.hard(x, y)) return false; this.G.grid = this.over || (this.wet ? this.G.sea : this.G.by)[this.state.season]; const r = Math.floor(y / this.G.cell), c = Math.floor(x / this.G.cell), g = this.G.grid[r]; return !!g && g[c] === '.'; }
   // a new way to the same place with the people and animals in it marked as walls
   around() {
     const m = this.me, end = m.path[m.path.length - 1], S = this.hit || [], C = this.G.cell; this.stall = null; if (!end) return;
-    this.over = this.G.by[this.state.season].map((row, r) => { const y = r * C + C / 2; let out = ''; for (let c = 0; c < row.length; c++) { const x = c * C + C / 2, near = (q, k) => Math.hypot(x - q[0], (y - q[1]) * 1.35) < k; out += row[c] === '.' && S.some((q) => near(q, q[2] + 3)) && Math.hypot(x - m.x, y - m.y) > 9 ? '#' : row[c]; } return out; });
+    this.over = this.G.by[this.state.season].map((row, r) => { const y = r * C + C / 2; let out = ''; for (let c = 0; c < row.length; c++) { const x = c * C + C / 2; out += row[c] === '.' && S.some((q) => Math.hypot((x - q[0]) / (q[2] + 3), (y - q[1]) / (q[3] + 2.2)) < 1) && Math.hypot(x - m.x, y - m.y) > 9 ? '#' : row[c]; } return out; });
     const p = this.route(m, end[0], end[1]), got = p.length && Math.hypot(p[p.length - 1][0] - end[0], p[p.length - 1][1] - end[1]) < 24; this.over = null; this.tries = this.trip === this.tryTrip ? (this.tries || 0) + 1 : 1; this.tryTrip = this.trip;
     if (got && this.tries < 5) { m.path = p; return; }
     m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; if (f) f();
@@ -316,16 +328,17 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const C = this.G.cell, cols = this.G.cols, rows = this.G.rows, id = (c, r) => r * cols + c, near = (px, py) => { let best = null, bd = 1e9; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (this.G.grid[r][c] === '.') { const d = Math.hypot(c * C + C / 2 - px, (r * C + C / 2 - py) * 1.3); if (d < bd) { bd = d; best = [c, r]; } } return best; };
     const a = near(o.x, o.y), b = near(x, y); if (!a || !b) return []; const prev = new Int32Array(cols * rows).fill(-1), q = [a]; prev[id(a[0], a[1])] = id(a[0], a[1]);
     for (let h = 0; h < q.length; h++) { const c = q[h][0], r = q[h][1]; if (c === b[0] && r === b[1]) break; [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach((v) => { const e = c + v[0], f = r + v[1]; if (e < 0 || f < 0 || e >= cols || f >= rows || prev[id(e, f)] >= 0 || this.G.grid[f][e] !== '.') return; if (v[0] && v[1] && (this.G.grid[r][e] !== '.' || this.G.grid[f][c] !== '.')) return; prev[id(e, f)] = id(c, r); q.push([e, f]); }); }
-    if (prev[id(b[0], b[1])] < 0) return []; const p = []; let n = id(b[0], b[1]); while (prev[n] !== n) { p.unshift([(n % cols) * C + C / 2, Math.floor(n / cols) * C + C / 2]); n = prev[n]; }
-    if (this.free(x, y) && p.length) p[p.length - 1] = [x, y]; else if (this.free(x, y)) p.push([x, y]);
+    let cut = false; if (prev[id(b[0], b[1])] < 0) { if (!this.wet) return [];
+      // no way right up to it (a nook behind a hull): go as near as the open water allows
+      let bd = 1e9; for (const v of q) { const d = Math.hypot(v[0] * C + C / 2 - x, v[1] * C + C / 2 - y); if (d < bd) { bd = d; b[0] = v[0]; b[1] = v[1]; } } cut = true; } const p = []; let n = id(b[0], b[1]); while (prev[n] !== n) { p.unshift([(n % cols) * C + C / 2, Math.floor(n / cols) * C + C / 2]); n = prev[n]; }
+    if (!cut && this.free(x, y) && p.length) p[p.length - 1] = [x, y]; else if (!cut && this.free(x, y)) p.push([x, y]);
     const out = []; let at = [o.x, o.y], i = 0; while (i < p.length) { let j = i; for (let m = p.length - 1; m > i; m--) if (this.clear(at, p[m])) { j = m; break; } out.push(p[j]); at = p[j]; i = j + 1; } return out;
   }
   go(x, y, then) { const m = this.me; this.wet = !!m.swim; if (m.swim) this.over = this.round(m); m.path = this.route(m, x, y); this.over = null; this.wet = false; if (m.swim) m.face = x < m.x ? -1 : 1; m.then = then || null; m.mode = 'walk'; m.t = 0; if (this.mq && this.mq.matches) { const e = m.path[m.path.length - 1]; if (e) { m.x = e[0]; m.y = e[1]; } m.path = []; m.mode = 'idle'; m.then = null; this.camTo(true); if (then) then(); this.frame(0); } }
-  // the water map with what lies still in it (seals, bathers) marked as closed, so a way leads round them
+  // the water map with everything in it marked as closed, so a way leads round
   round(m) {
-    const C = this.G.cell, S = (this.afloat || []).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.r || 34])).filter((q) => Math.hypot(m.x - q[0], (m.y - q[1]) * 1.35) > q[2] + 4), g = this.G.sea[this.state.season].slice();
-    S.forEach((q) => { for (let r = Math.floor((q[1] - q[2]) / C); r <= (q[1] + q[2]) / C; r++) { if (!g[r]) continue; let row = ''; for (let c = 0; c < g[r].length; c++) row += g[r][c] === '.' && Math.hypot(c * C + C / 2 - q[0], (r * C + C / 2 - q[1]) * 1.35) < q[2] + 4 ? '#' : g[r][c]; g[r] = row; } });
-    return g;
+    const C = this.G.cell, S = (this.afloat || []).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.rx, o.ry])).filter((q) => Math.hypot((m.x - q[0]) / q[2], (m.y - q[1]) / q[3]) > 1.1);
+    return this.G.sea[this.state.season].map((row, r) => { const y = r * C + C / 2; let out = ''; for (let c = 0; c < row.length; c++) { const x = c * C + C / 2; out += row[c] === '.' && (this.hard(x, y) || this.hard(x - 3, y) || this.hard(x + 3, y) || S.some((q) => Math.hypot((x - q[0]) / (q[2] + 4), (y - q[1]) / (q[3] + 3)) < 1)) ? '#' : row[c]; } return out; });
   }
   along(o, v, dt) { const e = o.path[0]; if (!e) return true; const dx = e[0] - o.x, dy = e[1] - o.y, d = Math.hypot(dx, dy), k = v * dt; if (d > 0.5) o.d = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); if (d <= k) { o.x = e[0]; o.y = e[1]; o.path.shift(); return !o.path.length; } o.x += dx / d * k; o.y += dy / d * k; o.walk += k; return false; }
   say(t, who, ms) {
@@ -338,8 +351,8 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   quiet() { const b = this.bub; clearTimeout(this.bt); clearTimeout(this.bf); if (!b) return; b.style.transition = 'opacity .35s'; b.style.opacity = '0'; this.bf = setTimeout(() => { b.style.visibility = 'hidden'; this.who = null; }, 360);
   }
   // the sea: he asks first, then swims wherever the water is open
-  isSea(x, y) { const r = this.G.sea[this.state.season][Math.floor(y / this.G.cell)]; return !!r && r[Math.floor(x / this.G.cell)] === '.'; }
-  close(kind, x, y) { const L = this.G[kind][this.state.season], C = this.G.cell; let b = null, bd = 1e9; L.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === '.') { const d = Math.hypot(c * C + C / 2 - x, r * C + C / 2 - y); if (d < bd) { bd = d; b = [c * C + C / 2, r * C + C / 2]; } } }); return b; }
+  isSea(x, y) { return this.raw('sea', x, y) && !this.hard(x, y); }
+  close(kind, x, y) { const L = this.G[kind][this.state.season], C = this.G.cell; let b = null, bd = 1e9; L.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === '.') { const d = Math.hypot(c * C + C / 2 - x, r * C + C / 2 - y); if (d < bd && !(kind === 'sea' && this.hard(c * C + C / 2, r * C + C / 2))) { bd = d; b = [c * C + C / 2, r * C + C / 2]; } } }); return b; }
   askSwim(x, y) { const m = this.me; if (this.ask) this.ask.querySelector('p').textContent = ''; m.path = []; m.mode = 'idle'; m.t = 0; m.d = Math.abs(x - m.x) > Math.abs(y - m.y) ? (x > m.x ? 'r' : 'l') : y > m.y ? 'd' : 'u'; this.want = [x, y]; this.asking = 'swim'; this.tapT = this.tt; this.say('', m, 1); if (this.ask) { this.ask.style.visibility = 'visible'; this.ask.querySelector('p').textContent = this.swimText(); this.mark(0); } this.tags(); }
   swimText() { return this.state.season === 'winter' ? "The sea's frozen over. Wanna skate?" : 'Wanna swim?'; }
   // which answer is marked: 0 is yes, 1 is no
@@ -387,15 +400,19 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   }
   leave(then, to) { const m = this.me, q = to ? this.close('by', to[0], to[1]) : this.close('by', m.x, m.y); this.splash(m.x, m.y); m.swim = false; if (q) { m.x = q[0]; m.y = q[1]; } m.path = []; m.mode = 'idle'; m.t = 0; m.d = 'd'; this.trail = [[this.bot.x, this.bot.y], [m.x, m.y]]; if (then) then(); }
   // the dry spot he is pushing towards, once the water ends that way (also for one half of a diagonal)
-  landAhead(h) {
-    const m = this.me, G = this.G, C = G.cell, dry = (x, y) => { const g = G.by[this.state.season][Math.floor(y / C)]; return !!g && g[Math.floor(x / C)] === '.'; };
+  landAhead(h, stuck) {
+    const m = this.me;
     for (const d of h[0] && h[1] ? [[h[0], h[1]], [Math.sign(h[0]), 0], [0, Math.sign(h[1])]] : [[h[0], h[1]]]) {
-      if (this.isSea(m.x + d[0] * 10, m.y + d[1] * 10)) continue;
-      for (let q = 8; q <= 86; q += 6) if (dry(m.x + d[0] * q, m.y + d[1] * q)) return [m.x + d[0] * q, m.y + d[1] * q];
+      if (!stuck && this.isSea(m.x + d[0] * 10, m.y + d[1] * 10)) continue;
+      // something solid on the way is never jumped over, and land is only land if it is really near
+      for (let q = 4; q <= 40; q += 4) { const x = m.x + d[0] * q, y = m.y + d[1] * q; if (this.hard(x, y)) break; if (this.raw('by', x, y)) return [x, y]; }
     }
     return null;
   }
-  ashore(x, y, then) { const l = this.close('by', x, y), q = this.close('sea', l[0], l[1]); let best = q; const m = this.me, c = this.close('by', m.x, m.y); if (Math.hypot(c[0] - x, c[1] - y) < Math.hypot(l[0] - m.x, l[1] - m.y)) best = this.close('sea', c[0], c[1]); this.go(best[0], best[1], () => this.leave(then)); }
+  ashore(x, y, then) { const l = this.close('by', x, y), q = this.close('sea', l[0], l[1]); let best = q; const m = this.me, c = this.close('by', m.x, m.y); if (Math.hypot(c[0] - x, c[1] - y) < Math.hypot(l[0] - m.x, l[1] - m.y)) best = this.close('sea', c[0], c[1]);
+    // not a nook he cannot get into
+    { this.wet = true; this.over = this.round(m); const p = this.route(m, best[0], best[1]), e = p[p.length - 1]; this.over = null; this.wet = false; if (!e || Math.hypot(e[0] - best[0], e[1] - best[1]) > 16) best = q; }
+    this.go(best[0], best[1], () => { if (Math.hypot(m.x - best[0], m.y - best[1]) < 20) this.leave(then); }); }
   // the sleigh crosses the town in one straight line, another one each time
   santaY() { return this.santa ? this.santa.y : 0; }
   // townspeople notice him, turn round and say something
@@ -414,16 +431,117 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const T = { winter: ['Love the beanie! Very cosy.', 'Your robot has a scarf too? That is adorable!'], spring: ['The blossoms match your red shirt!'], summer: ['Perfect day for a swim, right?', 'Red shirt, blue sea. Great combo!'], autumn: ['That coat and scarf? Ten out of ten.'] }[s]; L.push(...T); if (s === 'winter') L.forEach((t, i) => { if (/jumping in/.test(t)) L[i] = 'Psst. The sea froze over. Go for a skate!'; }); if (night) L.push('Sunglasses at night? Now that is confidence.'); if (this.xmas && s === 'winter') L.push('Merry Christmas! Did you see the big tree?', night ? 'Look up! I swear I just saw a sleigh!' : 'If you come back at night, watch the sky...');
     let n = Math.floor(Math.random() * L.length); if (L[n] === o.last) n = (n + 1) % L.length; o.last = L[n]; if (!m.swim && m.mode === 'walk' && !m.then && !past) { m.path = []; m.mode = 'idle'; m.t = 0; } if (m.mode === 'idle') m.d = o.d === 'r' ? 'l' : o.d === 'l' ? 'r' : o.d === 'd' ? 'u' : 'd'; this.say(L[n], o, 4200);
   }
+  // seals on the ice: they take turns at three tricks
+  sealStart(o) {
+    if (o.act) return; const m = this.me, k = o.next % 3; o.next++; o.met = true; o.t0 = this.tt; o.flip = m.x < o.x; this.talkT = 3.4;
+    if (k === 1 && this.sealPath(o)) { o.act = 'slide'; this.say('Wheee!', o, 3000); return; }
+    o.act = k === 2 ? 'ball' : 'clap'; this.say(o.act === 'ball' ? 'Ork! Watch my nose!' : '*clap clap* Ork! Ork!', o, 3600);
+  }
+  // a belly slide once round him and back: only if nothing solid is on the way
+  sealPath(o) {
+    const m = this.me, cx = m.x, cy = m.y, ok = (x, y) => [[0, 0], [-24, 0], [24, 0], [0, -9], [0, 9]].every((d) => this.raw('sea', x + d[0], y - 4 + d[1]) && !this.hardBut(x + d[0], y - 4 + d[1], o));
+    for (const R of [[56, 30], [50, 26], [68, 36]]) for (const dir of [1, -1]) {
+      const a0 = Math.atan2((o.y - cy) / R[1], (o.x - cx) / R[0]), P = [[o.x, o.y]]; for (let i = 0; i <= 24; i++) { const a = a0 + dir * i / 24 * Math.PI * 2; P.push([cx + Math.cos(a) * R[0], cy + Math.sin(a) * R[1]]); } P.push([o.x, o.y]);
+      const Q = []; for (let i = 1; i < P.length; i++) { const n = Math.ceil(Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / 4) || 1; for (let j = 1; j <= n; j++) Q.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * j / n, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * j / n]); }
+      if (Q.every((q) => ok(q[0], q[1]))) { o.path = Q; o.d = 0; return true; }
+    }
+    return false;
+  }
+  hardBut(x, y, seal) { const a = seal.act; seal.act = 'slide'; const v = this.hard(x, y); seal.act = a; return v; }
+  sealStep(dt) {
+    if (this.state.season !== 'winter') { this.seals.forEach((o) => { o.act = null; o.x = o.hx; o.y = o.hy; }); return; }
+    const m = this.me, b = this.bot, came = !!this.held || this.tt - (m.last || -9) < 0.5;
+    this.seals.forEach((o, n) => {
+      const pose = this.sealPose(o, n)[0]; o.rx = pose.rx; o.ry = pose.ry;
+      const d = Math.hypot(m.x - o.x, (m.y - o.y + 4) * 1.6); if (d > 96) o.met = false;
+      // one bark as he first comes by; the tricks are for when he asks
+      if (!o.act && came && m.swim && !o.met && d < 56 && !(this.talkT > 0) && !this.asking) { o.met = true; this.talkT = 2.6; this.say('Ork!', o, 2000); o.hail = this.tt; }
+      if (o.act === 'slide') {
+        const left = o.path.length - 1 - Math.floor(o.d / 4), home = Math.hypot((m.x - o.hx) / o.rx, (m.y - o.hy + 4) / o.ry) < 1.15;
+        // he waits a moment if somebody stands where he wants to lie down
+        if (!(home && left < 14)) o.d += 105 * dt;
+        const q = o.path[Math.min(o.path.length - 1, Math.floor(o.d / 4))]; if (Math.abs(q[0] - o.x) > 0.5) o.flip = q[0] < o.x; o.x = q[0]; o.y = q[1];
+        if (o.d / 4 >= o.path.length - 1) { o.act = null; o.x = o.hx; o.y = o.hy; this.say('Ork!', o, 1600); }
+      } else if (o.act && this.tt - o.t0 > (o.act === 'ball' ? 4.4 : 3.4)) o.act = null;
+      // the robot flies beside him, never in front of his face
+      if (m.swim && Math.abs(b.x - o.x) < 42 && b.y > o.y - 12 && b.y < o.y + 36) { const to = o.x + (b.x < o.x ? -42 : 42); b.x += Math.sign(to - b.x) * Math.min(Math.abs(to - b.x), 260 * dt); }
+    });
+  }
+  sealArt() {
+    // the frame table of blob/seals.png (seal_cut.py): swap rows here if the sheet changes
+    return { cw: 192, ch: 168, mid: 96, base: 160, z: 0.33,
+      idle: { row: 0, seq: [0, 0, 0, 1, 2, 3, 4, 4, 0, 5], ms: 460, rx: 32, ry: 11 }, clap: { row: 1, seq: [0, 1, 2, 3, 4, 5], ms: 150, rx: 32, ry: 11 }, bark: { row: 2, seq: [0, 1, 2, 3, 2, 3, 4, 5], ms: 170, rx: 32, ry: 11 },
+      side: { row: 3, seq: [1, 2, 3, 4], ms: 130, rx: 35, ry: 10 }, ball: { row: 4, seq: [0, 1, 2, 3, 4, 3, 4, 3, 4, 3, 5, 5], ms: 360, rx: 32, ry: 11 }, toward: { row: 5, seq: [0, 1, 2, 1], ms: 140, rx: 31, ry: 11 }, away: { row: 5, seq: [3, 4, 5, 4], ms: 140, rx: 31, ry: 11 } };
+  }
+  // which pose and which picture of it
+  sealPose(o, n) {
+    const S = this.sealArt(), t = this.tt - (o.t0 || 0), at = (p, q) => p.seq[Math.floor(q * 1000 / p.ms) % p.seq.length];
+    if (o.act === 'clap') return t < 2 ? [S.clap, at(S.clap, t), o.flip] : [S.bark, S.bark.seq[Math.min(S.bark.seq.length - 1, Math.floor((t - 2) * 1000 / S.bark.ms))], o.flip];
+    if (o.act === 'ball') return [S.ball, S.ball.seq[Math.min(S.ball.seq.length - 1, Math.floor(t * 1000 / S.ball.ms))], o.flip];
+    if (o.act === 'slide') { const i = Math.floor(o.d / 4), N = o.path.length - 1, p = o.path[Math.max(0, i - 3)], q = o.path[Math.min(N, i + 4)], dx = q[0] - p[0], dy = q[1] - p[1];
+      // down on his belly and up again at the ends
+      if (i < 5) return [S.side, 0, dx < 0]; if (i > N - 5) return [S.side, 5, dx < 0];
+      const v = Math.abs(dx) >= Math.abs(dy) * 1.1 ? S.side : dy > 0 ? S.toward : S.away; return [v, at(v, t), v === S.side && dx < 0]; }
+    const hail = this.tt - (o.hail || -9);
+    if (hail < 1.36) return [S.bark, at(S.bark, hail), o.flip];
+    return [S.idle, at(S.idle, this.tt + n * 3.4), o.flip];
+  }
+  // the little floe he lies on, in square pixels like the ones painted on the ice
+  sealFloe(c, o) {
+    const x = o.hx, y = o.hy - 3, night = this.state.theme === 'night', S = 2;
+    [[night ? '#4d5aa6' : '#6fa9d6', 2], [night ? '#7f8ad0' : '#cfe9f8', 0], [night ? '#9aa4e0' : '#f6fbff', -2]].forEach((q, k) => { c.fillStyle = q[0]; for (let r = -8; r <= 8; r += S) { const u = 1 - (r / 9) * (r / 9), w = Math.round(31 * Math.sqrt(u) / S) * S + ((r * 7 + o.hx) % 3) * S - (k === 2 ? 4 : 0); if (k === 2 && Math.abs(r) > 6) continue; c.fillRect(x - w, y + r + q[1], w * 2, S); } });
+  }
+  sealDraw(c, o, n, oval) {
+    const i = this.sp('seals'); if (!i) return; const S = this.sealArt(), [p, f, flip] = this.sealPose(o, n);
+    c.globalAlpha = 0.3; oval('#06163f', o.x, o.y - 2, p.rx - 8, 4.5); c.globalAlpha = 1;
+    if (o.act === 'slide') { c.fillStyle = '#ffffff'; for (let k = 1; k < 7; k++) { const q = o.path[Math.max(0, Math.floor(o.d / 4) - k * 4)]; c.globalAlpha = 0.8 - k * 0.11; c.fillRect(q[0] - 3, q[1] - 6 + (k % 2) * 4, 5, 2); } c.globalAlpha = 1; }
+    c.save(); c.translate(o.x, o.y - 1); if (flip) c.scale(-1, 1); c.drawImage(i, f * S.cw * 4, p.row * S.ch * 4, S.cw * 4, S.ch * 4, -S.mid * S.z, -S.base * S.z, S.cw * S.z, S.ch * S.z); c.restore();
+  }
+  // what the robot has to say depends on where they are, the season and the hour
+  botLine() {
+    const m = this.me, s = this.state.season, night = this.state.theme === 'night', near = m.swim ? false : [[60, 0], [-60, 0], [0, 60], [0, -60]].some((d) => this.raw('sea', m.x + d[0], m.y + d[1]));
+    const pier = !m.swim && ((m.x > 810 && m.x < 884 && m.y > 488 && m.y < 700) || (m.x > 1214 && m.x < 1252 && m.y > 570 && m.y < 680));
+    let here;
+    if (m.swim && s === 'winter') here = [['Hovering is cheating. I am still proud of you.', 'heart'], ['Your figure eights look like infinities. I like that.', 'spark'], ['The ice says hello. Softly. Creak.', 'note'], ['No skates needed when you can float.', 'note']];
+    else if (m.swim) here = [['I stay right above the splash zone.', 'spark'], ['You paddle, I count. So far: lots.', 'note'], ['If you see a turtle, tell it I say hi.', 'heart'], ['Waterproofing: untested. Staying up here.', 'spark']];
+    else if (pier) here = [['The boards creak a little. Friendly creaks.', 'note'], ['Good spot for watching the water with you.', 'heart'], [s === 'winter' ? 'All that ice. Shall we skate?' : 'The water looks tempting. You first.', 'spark']];
+    else if (near) here = [['I can hear the sea from here. Hear it?', 'note'], [s === 'winter' ? 'The bay is one big mirror today.' : 'Sand in your shoes, none in my gears.', 'spark'], ['Walking the shore with you is my favourite route.', 'heart']];
+    else here = [['I mapped every path. Yours is the best one.', 'spark'], ['Where to next? I am right behind you.', 'heart'], ['Somebody is baking nearby. My sensors are sure.', 'note']];
+    const season = { winter: [['My antenna has a snowflake on it. Do not move.', 'spark'], ['Cold day. Stay close, my battery runs warm.', 'heart']], spring: [['A petal landed on me. I am keeping it.', 'heart'], ['Everything is blooming. Even my mood.', 'note']], summer: [['Sunny! Charging while we stroll.', 'spark'], ['It is warm. Drink some water, please.', 'heart']], autumn: [['That leaf pile is calling your name.', 'note'], ['Crunchy leaves. Ten crunches so far.', 'spark']] }[s];
+    const hour = night ? [['I will light the way. A little.', 'spark'], ['Stars are out. I counted three, then lost count.', 'note'], ['Late one, huh? I am not sleepy at all.', 'heart']] : [['Bright day, good company.', 'heart'], ['Beep. Translation: I am happy.', 'note']];
+    if (this.xmas && s === 'winter') season.push(['Jingle jingle. That was me.', 'note'], ['I wished for more walks with you.', 'heart']);
+    const L = here.concat(here, season, hour); let n = Math.floor(Math.random() * L.length); if (L[n][0] === this.botSaid) n = (n + 1) % L.length; this.botSaid = L[n][0]; return L[n];
+  }
+  botTalk() {
+    const m = this.me, b = this.bot; clearTimeout(this.hello); this.trip = (this.trip || 0) + 1; this.hush();
+    if (m.mode === 'keys') return; m.path = []; m.then = null; m.mode = 'idle'; m.t = 0; this.botN = (this.botN || 0) + 1;
+    const ok = (x, y) => (m.swim ? this.isSea(x, y) : ((r) => !!r && r[Math.floor(x / this.G.cell)] === '.')(this.G.by[this.state.season][Math.floor(y / this.G.cell)]));
+    let side = b.x < m.x ? -1 : 1; if (!ok(m.x + side * 34, m.y + 2) && ok(m.x - side * 34, m.y + 2)) side = -side;
+    const onSeal = (s) => this.state.season === 'winter' && this.seals.some((o) => Math.abs(m.x + s * 34 - o.x) < 42 && m.y + 2 > o.y - 12 && m.y + 2 < o.y + 36); if (onSeal(side) && !onSeal(-side) && ok(m.x - side * 34, m.y + 2)) side = -side;
+    const at = ok(m.x + side * 34, m.y + 2) ? [m.x + side * 34, m.y + 2] : [b.x, b.y];
+    // face each other
+    m.d = side < 0 ? 'l' : 'r'; m.sd = 'r'; m.face = side; b.d = side < 0 ? 'r' : 'l';
+    if (!m.swim && this.botN % 4 === 0) { this.emote('five', 2.4); m.d = 'd'; b.x = m.x + 34; b.y = m.y; this.trail = []; this.say('High five! Beep boop!', b, 2600); this.chatting = null; return; }
+    const q = this.botLine(); this.say(q[0], b, 3200); this.chatting = { at, side, mark: q[1], t0: this.tt, till: this.tt + this.talkT, x: m.x, y: m.y };
+  }
+  botStep(dt) {
+    const q = this.chatting, m = this.me, b = this.bot; if (!q) return;
+    if (this.tt > q.till || Math.hypot(m.x - q.x, m.y - q.y) > 2 || m.mode !== 'idle' || (this.who && this.who !== b)) { this.chatting = null; if (this.who === b && Math.hypot(m.x - q.x, m.y - q.y) > 40) this.quiet(); return; }
+    const dx = q.at[0] - b.x, dy = q.at[1] - b.y, d = Math.hypot(dx, dy), k = Math.min(d, 170 * dt); if (d > 0.5) { b.x += dx / d * k; b.y += dy / d * k; }
+    b.d = b.x < m.x ? 'r' : 'l'; b.t = 0; m.d = b.x < m.x ? 'l' : 'r'; m.sd = 'r'; m.face = b.x < m.x ? -1 : 1; m.t = 0; this.trail = [[b.x, b.y], [m.x, m.y]];
+  }
+  // a small heart, note or sparkle over the robot, in square pixels
+  botMark(c) {
+    const q = this.chatting; if (!q || this.tt - q.t0 > 2.6) return; const b = this.bot, t = this.tt - q.t0, S = 2.2;
+    const art = { heart: [['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], '#ff5a78'], note: [['...##..', '...#.#.', '...#..#', '...#...', '.###...', '####...', '.##....'], '#ffd23a'], spark: [['...#...', '...#...', '..###..', '#######', '..###..', '...#...', '...#...'], '#9fe8ff'] }[q.mark];
+    const x = b.x - 3.5 * S, y = b.y - 62 - Math.min(1, t * 5) * 6 + Math.sin(t * 6) * 1.5; c.globalAlpha = Math.min(1, (2.6 - t) * 3);
+    [[1, '#1c2348'], [0, art[1]]].forEach((v) => { c.fillStyle = v[1]; art[0].forEach((row, r) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') { if (v[0]) c.fillRect(x + i * S - 1.4, y + r * S - 1.4, S + 2.8, S + 2.8); else c.fillRect(x + i * S, y + r * S, S + 0.2, S + 0.2); } }); }); c.globalAlpha = 1;
+  }
   // Enter or space: talk to whoever stands closest
   greet() {
-    const m = this.me, w = !!m.swim, D = (o) => Math.hypot(o.x - m.x, o.y - m.y), L = this.folk.filter((o) => !!o.wetNow === w && D(o) < (w ? 70 : 58)).map((o) => [D(o) + (o.met ? 40 : 0) + (this.who === o ? 40 : 0), () => this.chat(o)]).concat(w ? this.bathers.filter((o) => o.on && D(o) < 74).map((o) => [D(o), () => { o.met = true; this.talkT = 3.4; o.said = ((o.said === undefined ? -1 : o.said) + 1) % o.lines.length; this.say(o.lines[o.said], o, 4000); }]) : this.pets.filter((o) => D(o) < 44).map((o) => [D(o), () => { o.met = true; o.path = []; o.t = 0; o.wait = 3.5; o.happy = this.tt + 3; this.talkT = 2.4; this.say(o.dog ? 'Woof woof!' : 'Purrrr...', o, 2000); }])).sort((a, b) => a[0] - b[0]); if (L.length) L[0][1](); return L.length;
+    const m = this.me, w = !!m.swim, D = (o) => Math.hypot(o.x - m.x, o.y - m.y), L = this.folk.filter((o) => !!o.wetNow === w && D(o) < (w ? 70 : 58)).map((o) => [D(o) + (o.met ? 40 : 0) + (this.who === o ? 40 : 0), () => this.chat(o)]).concat(w ? this.bathers.filter((o) => o.on && D(o) < 74).map((o) => [D(o), () => { o.met = true; this.talkT = 3.4; o.said = ((o.said === undefined ? -1 : o.said) + 1) % o.lines.length; this.say(o.lines[o.said], o, 4000); }]) : this.pets.filter((o) => D(o) < 44).map((o) => [D(o), () => { o.met = true; o.path = []; o.t = 0; o.wait = 3.5; o.happy = this.tt + 3; this.talkT = 2.4; this.say(o.dog ? 'Woof woof!' : 'Purrrr...', o, 2000); }])).concat(w && this.state.season === 'winter' ? this.seals.filter((o) => !o.act && Math.hypot(o.x - m.x, o.y - m.y) < 72).map((o) => [Math.hypot(o.x - m.x, o.y - m.y), () => this.sealStart(o)]) : []).sort((a, b) => a[0] - b[0]); if (L.length) { L[0][1](); return L.length; } if (Math.hypot(this.bot.x - m.x, this.bot.y - m.y) < 90) { this.botTalk(); return 1; } return 0;
   }
   emote(n, sec) { const m = this.me; m.mode = 'emote'; m.em = n; m.t = 0; m.len = sec; m.d = 'd'; m.path = []; m.then = null; }
-  hello5() {
-    if (this.me.swim) { this.say(this.state.season === 'winter' ? 'Beep boop! I have no skates.' : 'Beep boop! Robots stay dry.', this.me, 2600); return; } this.hush();
-    clearTimeout(this.hello); const b = this.bot, m = this.me; m.then = null; m.path = [];
-    this.emote('five', 2.4); b.x = m.x + 34; b.y = m.y; this.trail = []; this.say('Beep boop!', m, 2600);
-  }
   visit(k, e) {
     e.preventDefault(); e.stopPropagation(); clearTimeout(this.hello); const b = this.W.buildings[k]; if (!b || !this.playing()) return;
     if (this.state.far) this.setState({ far: false });
@@ -541,19 +659,20 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     if (this.held && this.asking) { const h = this.held, q = 6; if ((h[2][1] || this.tt - this.tapT > 0.24) && this.free(m.x + h[0] * q, m.y + h[1] * q)) this.hush(); }
     if (this.held && !this.asking && !(m.mode === 'emote' && m.em === 'five')) {
       const v = (m.swim ? (s === 'winter' ? 135 : 74) : 105) * dt, h = this.held, nx = m.x + h[0] * v, ny = m.y + h[1] * v; m.mode = 'keys'; m.path = []; m.then = null; m.d = h[2][0] ? (h[2][0] > 0 ? 'r' : 'l') : h[2][1] > 0 ? 'd' : 'u'; if (m.swim && h[0]) m.face = h[0] < 0 ? -1 : 1; const x0 = m.x, y0 = m.y;
+      if (m.swim) this.unstick();
       // swimming or skating: an arrow that runs into the shore takes him out of the water
       if (m.swim) { const out = this.landAhead(h); if (out) { this.leave(null, out); return; } }
       this.wet = !!m.swim; if (this.free(nx, m.y)) m.x = nx; if (this.free(m.x, ny)) m.y = ny; let stuck = m.x === x0 && m.y === y0; this.wet = false; m.walk += v;
       // walking into a door
       if (!m.swim && h[1] < -0.5 && (stuck || m.y === y0)) { const d = this.atDoor(); if (d && d !== this.doorNo) { this.askDoor(d); return; } }
       // lined up a little to one side of a gap: slide over to it
-      if (stuck && (!h[0] || !h[1])) { this.wet = !!m.swim; const ax = h[1] ? 1 : 0; for (let o = 3; o <= 15 && stuck; o += 3) for (const g of [1, -1]) { const sx = ax ? g : 0, sy = ax ? 0 : g; if (this.free(m.x + sx * o + h[0] * 9, m.y + sy * o + h[1] * 9) && this.free(m.x + sx * Math.min(v, o), m.y + sy * Math.min(v, o))) { m.x += sx * Math.min(v, o); m.y += sy * Math.min(v, o); stuck = false; break; } } }
+      if (stuck && (!h[0] || !h[1])) { this.wet = !!m.swim; const ax = h[1] ? 1 : 0; for (let o = 3; o <= 15 && stuck; o += 3) for (const g of [1, -1]) { const sx = ax ? g : 0, sy = ax ? 0 : g; if (this.free(m.x + sx * o + h[0] * 9, m.y + sy * o + h[1] * 9) && this.free(m.x + sx * Math.min(v, o), m.y + sy * Math.min(v, o))) { m.x += sx * Math.min(v, o); m.y += sy * Math.min(v, o); stuck = false; break; } } this.wet = false; }
       // the walkable shore and the water where he can swim do not quite meet, so both ways he reaches across the gap
       if (stuck) { const far = (test) => [8, 14, 20, 26, 32, 38, 44, 50, 56, 62, 68, 74, 80, 86].find((q) => test(m.x + h[0] * q, m.y + h[1] * q));
         // water hard against the pier and the rocks counts too, as long as there is swimming room close by
         const water = (x, y) => this.isSea(x, y) || (this.inWater(x, y) && ((q) => !!q && Math.hypot(q[0] - x, q[1] - y) < 70)(this.close('sea', x, y)));
         if (!m.swim) { const wet = this.nag !== false && far(water); if (wet) this.askSwim(m.x + h[0] * (wet + 10), m.y + h[1] * (wet + 10)); }
-        else { const dry = far((x, y) => this.free(x, y)); if (dry) this.leave(null, [m.x + h[0] * dry, m.y + h[1] * dry]); } }
+        else { const out = this.landAhead(h, true); if (out) this.leave(null, out); } }
     } else if (m.mode === 'keys') { m.mode = 'idle'; m.t = 0; }
     if (m.mode === 'idle' && !m.swim && !this.asking && m.d === 'd' && m.t > 7) { const E = ['thumbs_up', 'look_at_watch', 'cheer'], n = E[this.en = ((this.en === undefined ? -1 : this.en) + 1) % E.length]; this.emote(n, n === 'cheer' ? 1.9 : 2.6); }
     if (m.mode === 'idle' && !this.asking && m.d !== 'd' && m.t > 3) { m.d = 'd'; m.t = 0; }
@@ -566,14 +685,15 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     let left = 0; for (let i = this.trail.length - 1; i > 0; i--) left += Math.hypot(this.trail[i][0] - this.trail[i - 1][0], this.trail[i][1] - this.trail[i - 1][1]);
     let mv = left - 38; const sx = b.x, sy = b.y; while (mv > 0 && this.trail.length > 1) { const q = this.trail[0], d = Math.hypot(q[0] - b.x, q[1] - b.y), v = Math.min(mv, (m.run ? 320 : 150) * dt - Math.hypot(b.x - sx, b.y - sy)); if (v <= 0.01) break; if (d <= v) { b.x = q[0]; b.y = q[1]; this.trail.shift(); mv -= d; if (d === 0) continue; } else { b.x += (q[0] - b.x) / d * v; b.y += (q[1] - b.y) / d * v; break; } }
     const dx = b.x - sx, dy = b.y - sy; if (Math.hypot(dx, dy) > 0.3) { b.d = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'; b.t = 0; } else { b.t += dt; if (b.t > 0.5) b.d = Math.abs(m.y - b.y) > 30 || m.mode === 'emote' ? 'd' : m.x > b.x ? 'r' : 'l'; if (b.t > 2.5) b.d = 'd'; }
+    this.botStep(dt); this.sealStep(dt);
     // people, animals and swimmers are solid: he slides past them instead of walking through
-    if (!(m.dv && this.tt - m.dv < 1)) { const S = m.swim ? this.folk.filter((o) => o.wetNow && !(o.act && o.act.surf)).map((o) => [o.x, o.y, 34]).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.r || 34]), this.afloat || []) : this.folk.filter((o) => !o.wetNow && !(o.x > 820 && o.x < 872 && o.y > 500 && o.y < 692)).map((o) => [o.x, o.y, 21]).concat(this.pets.map((o) => [o.x, o.y, 15]), s === 'autumn' ? this.wild.map((o) => [o.x, o.y, 13]) : []);
+    if (!(m.dv && this.tt - m.dv < 1)) { const S = m.swim ? this.folk.filter((o) => o.wetNow && !(o.act && o.act.surf)).map((o) => o.act && o.act.skate ? [o.x, o.y - 2, 17, 9] : [o.x, o.y - 2, 24, 10]).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.rx, o.ry]), this.afloat || []) : this.folk.filter((o) => !o.wetNow && !(o.x > 820 && o.x < 872 && o.y > 500 && o.y < 692)).map((o) => [o.x, o.y, 21, 15.6]).concat(this.pets.map((o) => [o.x, o.y, 15, 11.1]), s === 'autumn' ? this.wild.map((o) => [o.x, o.y, 13, 9.6]) : []);
       // they never move him: he only stops, or walks around them when he is on his way to somewhere
-      const moved = m.x !== ox || m.y !== oy; this.wet = !!m.swim; if (moved && !(m.swim && m.mode === 'walk')) S.forEach((q) => { const D = (x, y) => Math.hypot(x - q[0], (y - q[1]) * 1.35), d = D(m.x, m.y); if (d >= q[2] || d >= D(ox, oy)) return;
-        const e = m.path[m.path.length - 1]; if (!m.swim && m.mode === 'walk' && e && D(e[0], e[1]) < q[2] + 12) { m.x = ox; m.y = oy; m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; if (f) f(); return; }
-        const a = Math.atan2((m.y - q[1]) * 1.35, m.x - q[0]), st = Math.hypot(m.x - ox, m.y - oy) / q[2], tr = (w) => { const x = q[0] + Math.cos(a + w) * q[2], y = q[1] + Math.sin(a + w) * q[2] / 1.35; return this.free(x, y) && Math.hypot(x - ox, y - oy) < 9 ? [x, y] : null; };
+      const moved = m.x !== ox || m.y !== oy; this.wet = !!m.swim; if (moved && !(m.swim && m.mode === 'walk')) S.forEach((q) => { const D = (x, y) => Math.hypot((x - q[0]) / q[2], (y - q[1]) / q[3]), d = D(m.x, m.y); if (d >= 1 || d >= D(ox, oy)) return;
+        const e = m.path[m.path.length - 1]; if (!m.swim && m.mode === 'walk' && e && D(e[0], e[1]) < 1 + 12 / q[2]) { m.x = ox; m.y = oy; m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; if (f) f(); return; }
+        const a = Math.atan2((m.y - q[1]) / q[3], (m.x - q[0]) / q[2]), st = Math.hypot(m.x - ox, m.y - oy) / q[2], tr = (w) => { const x = q[0] + Math.cos(a + w) * q[2] * 1.01, y = q[1] + Math.sin(a + w) * q[3] * 1.01; return this.free(x, y) && Math.hypot(x - ox, y - oy) < 9 ? [x, y] : null; };
         if (m.mode === 'walk') this.hit = S;
-        const z = m.mode === 'walk' ? tr(st * (m.side || 1)) || ((m.side = -(m.side || 1)), tr(st * m.side)) : Math.abs(Math.sin(Math.atan2((m.y - oy) * 1.35, m.x - ox) - a)) > 0.45 ? tr(0) : null; if (z) { m.x = z[0]; m.y = z[1]; } else if (!m.swim) { m.x = ox; m.y = oy; } }); this.wet = false; }
+        const z = m.mode === 'walk' ? tr(st * (m.side || 1)) || ((m.side = -(m.side || 1)), tr(st * m.side)) : Math.abs(Math.sin(Math.atan2((m.y - oy) / q[3], (m.x - ox) / q[2]) - a)) > 0.45 ? tr(st * (Math.sin(Math.atan2((m.y - oy) / q[3], (m.x - ox) / q[2]) - a) > 0 ? 1 : -1)) : null; if (z) { m.x = z[0]; m.y = z[1]; } else { m.x = ox; m.y = oy; } }); this.wet = false; }
     if (m.mode === 'walk' && m.swim && m.path.length) { const d = Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.y), n = m.path.length, a = this.sail; if (!a || a.path !== m.path || n < a.n) this.sail = { path: m.path, n, t: this.tt, d }; else if (d < a.d - 6) { a.d = d; a.t = this.tt; } else if (this.tt - a.t > 0.8) { m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; this.sail = null; if (f) f(); } }
     // somebody stands in a narrow place on the way: find another way round, or stop beside them
     if (m.mode === 'walk' && !m.swim) { const a = this.stall; if (!a || a.path !== m.path) this.stall = { path: m.path, t: this.tt, x: m.x, y: m.y };
@@ -598,7 +718,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     });
     this.pets.forEach((o) => { const was = o.path.length; stroll(o, this.spots); if (was && !o.path.length) { o.nap = Math.random() < (this.state.theme === 'night' ? 0.6 : 0.3); o.wait = o.nap ? 24 + Math.random() * 20 : 9 + Math.random() * 14; } if (o.dog && !o.nap && !o.path.length && Math.random() < dt * 0.012) { const c = this.pets[0]; o.path = this.route(o, c.x, c.y); if (!c.path.length) { c.t = 99; } } const pf = Math.hypot(o.x - m.x, o.y - m.y); if (pf > 60) o.met = false; if (came && !m.swim && !o.met && !(this.talkT > 0) && !this.asking && pf < 30) { o.met = true; o.path = []; o.t = 0; o.wait = 3.5; o.happy = this.tt + 3; this.talkT = 3; this.say(o.dog ? 'Woof woof!' : 'Meow!', o, 2000); } });
     // a pod of dolphins crosses the bay, jumping
-    if (s === 'winter') this.pod = null; else this.nextPod -= dt; if (!this.pod && this.nextPod <= 0) { const v = Math.random() < 0.5 ? 1 : -1, low = Math.random() < 0.7; this.pod = { x: v > 0 ? (low ? 930 : 730) : 1450, end: v > 0 ? 1450 : (low ? 930 : 730), y: low ? 556 : 205, v: v * 62, t: 0, n: 2 + Math.floor(Math.random() * 2), was: [] }; }
+    if (s === 'winter') this.pod = null; else this.nextPod -= dt; if (!this.pod && this.nextPod <= 0) { const v = Math.random() < 0.5 ? 1 : -1, low = Math.random() < 0.7; this.pod = { x: v > 0 ? (low ? 930 : 730) : (low ? 1150 : 1450), end: v > 0 ? (low ? 1150 : 1450) : (low ? 930 : 730), y: low ? 556 : 205, v: v * 62, t: 0, n: 2 + Math.floor(Math.random() * 2), was: [] }; }
     if (this.pod) { const f = this.pod; f.t += dt; f.x += f.v * dt; if ((f.v > 0 && f.x > f.end) || (f.v < 0 && f.x < f.end)) { this.pod = null; this.nextPod = (s === 'winter' ? 26 : 9) + Math.random() * 12; } else if (m.swim && !(this.talkT > 0) && Math.hypot(f.x - m.x, f.y - m.y) < 110) { this.talkT = 6; this.say('Whoa, dolphins!', m, 2600); } }
     // birds: gulls all day, and now and then a whole flock
     if (!this.flock && Math.random() < dt * 0.09) { const v = Math.random() < 0.5 ? 1 : -1; this.flock = { x: v > 0 ? -160 : 1600, y: 120 + Math.random() * 620, v: v * (70 + Math.random() * 30), k: s === 'autumn' || s === 'winter' ? 3 : 2, n: s === 'autumn' ? 9 : 7, up: (Math.random() - 0.5) * 16 }; } if (this.flock) { const f = this.flock; f.x += f.v * dt; f.y += f.up * dt; if (f.x > 1650 || f.x < -210) this.flock = null; }
@@ -756,30 +876,28 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     this.afloat = [];
     // out in the bay: turtles in spring and summer, ducks until the cold comes, seals on their ice in winter
     const swimmer = (r, x, y, f, flip, z, wide) => { c.globalAlpha = 0.32; oval('#06163f', x, y + 2, wide, 5); c.globalAlpha = 1; an(r, f, x, y + 3, flip, z); };
-    if (s === 'spring' || s === 'summer') (s === 'summer' ? [[1220, 548, 60, 0.13, 0]] : [[1010, 268, 84, 0.11, 0], [1190, 560, 60, 0.13, 2]]).forEach((q) => { const p = this.tt * q[3] + q[4], x = q[0] + Math.sin(p) * q[2], y = q[1] + Math.sin(p * 1.7) * 9; c.globalAlpha = 0.35; oval('#e6f6ff', x - Math.sign(Math.cos(p)) * 20, y + 1, 13, 2.2); swimmer(1, x, y, Math.floor(this.tt * 4) % 6, Math.cos(p) < 0, 0.95, 20); this.afloat.push([x, y, 34]); });
-    if (s === 'spring' || s === 'autumn') { const p = this.tt * 0.13, x = 985 + Math.sin(p) * 74, y = 622 + Math.sin(p * 2.1) * 6; an(4, Math.floor(this.tt * 4) % 6, x, y + Math.sin(this.tt * 2) * 1.1, Math.cos(p) < 0, 0.92); this.afloat.push([x, y, 34]); }
-    if (s === 'winter') [[1010, 296, 0], [1165, 606, 3.4]].forEach((q) => { const t = (this.tt + q[2]) % 7, f = t < 3.6 ? [0, 1, 2, 1][Math.floor(t * 1.4) % 4] : 3 + Math.floor(t * 5) % 2, y = q[1] + Math.sin(this.tt * 1.1 + q[2]) * 1.8; swimmer(3, q[0] + Math.sin(this.tt * 0.2 + q[2]) * 6, y, f, q[2] > 0, 1, 26); this.afloat.push([q[0], y, 42]); });
+    if (s === 'spring' || s === 'summer') (s === 'summer' ? [[1220, 548, 60, 0.13, 0]] : [[1010, 268, 84, 0.11, 0], [1190, 560, 60, 0.13, 2]]).forEach((q) => { const p = this.tt * q[3] + q[4], x = q[0] + Math.sin(p) * q[2], y = q[1] + Math.sin(p * 1.7) * 9; L.push([y - 4, () => { c.globalAlpha = 0.35; oval('#e6f6ff', x - Math.sign(Math.cos(p)) * 20, y + 1, 13, 2.2); swimmer(1, x, y, Math.floor(this.tt * 4) % 6, Math.cos(p) < 0, 0.95, 20); }]); this.afloat.push([x, y - 4, 27, 10]); });
+    if (s === 'spring' || s === 'autumn') { const p = this.tt * 0.13, x = 985 + Math.sin(p) * 74, y = 622 + Math.sin(p * 2.1) * 6; L.push([y - 5, () => an(4, Math.floor(this.tt * 4) % 6, x, y + Math.sin(this.tt * 2) * 1.1, Math.cos(p) < 0, 0.92)]); this.afloat.push([x, y - 5, 26, 10]); }
+    if (s === 'winter') this.seals.forEach((o, n) => { this.sealFloe(c, o); L.push([o.y - 4, () => this.sealDraw(c, o, n, oval)]); if (o.act === 'slide') this.afloat.push([o.x, o.y - 4, o.rx, o.ry]); });
     L.push([b.y - 0.2, () => { sh(b.x, b.y, 9); const R = this.W.hero.robot, wave = me.mode === 'emote' && (me.em === 'wave' || five), n = wave ? R.wave : R[b.d], f = Math.floor(this.tt / 0.13) % 4; fr('robot_' + s, n, five ? 2 : wave ? [0, 1, 0, 3][f] : f, R.w, R.h, b.x, b.y - 3, R.w / 2, R.h - 2, R.z); }]);
-    const hull = this.img['sea_' + s], B = (this.W.bay || {})[s];
-    if (hull && B && this.base) B.forEach((q, n) => { if (!(me.swim && me.y < q[4] && me.x > q[0] - 30 && me.x < q[0] + q[2] + 30)) return; const key = this.lit0 && this.lit0.join(), C = this.hulls || (this.hulls = []); let h = C[s + n]; if (!h || h.key !== key) { h = C[s + n] = document.createElement('canvas'); h.key = key; const Z = this.bs(); h.width = q[2] * Z; h.height = q[3] * Z; const d = h.getContext('2d'); d.drawImage(this.base, q[0] * Z, q[1] * Z, q[2] * Z, q[3] * Z, 0, 0, q[2] * Z, q[3] * Z); d.globalCompositeOperation = 'destination-out'; d.drawImage(hull, q[0] - 672, q[1], q[2], q[3], 0, 0, q[2] * Z, q[3] * Z); } const over = me.x > q[0] - 10 && me.x < q[0] + q[2] + 10 && me.y > q[1] + 8; L.push([q[4], () => { c.globalAlpha = over ? 0.5 : 1; if (over) { c.save(); c.beginPath(); c.ellipse(me.x, me.y - 24, 26, 38, 0, 0, 7); c.rect(q[0], q[1], q[2], q[3]); c.clip('evenodd'); c.globalAlpha = 1; c.drawImage(h, q[0], q[1], q[2], q[3]); c.restore(); c.save(); c.beginPath(); c.ellipse(me.x, me.y - 24, 26, 38, 0, 0, 7); c.clip(); c.globalAlpha = 0.45; c.drawImage(h, q[0], q[1], q[2], q[3]); c.restore(); } else c.drawImage(h, q[0], q[1], q[2], q[3]); c.globalAlpha = 1; }]); });
     if (s === 'autumn' && this.mounds) this.mounds.forEach((q) => { if (!q.gone && see(q.x - 30, q.y - 26, 60, 36)) L.push([q.y + 3, () => c.drawImage(this.heapArt(q.v), q.x - 30, q.y - 27)]); });
     if (this.spook) this.hauntDraw(c, L, see, lit);
-    L.sort((a, q) => a[0] - q[0]).forEach((e) => e[1]());
     if (this.spook) this.hauntGlow(c);
+    this.botMark(c);
     if (s === 'autumn' && this.flying) this.flying.forEach((l) => { c.fillStyle = l.c; const f = Math.abs(Math.sin(l.p)); c.fillRect(l.x - 3, l.y - l.z - 1, 6, 1 + f * 3); });
     if (night) this.beam(c);
     if (GL.length) { c.globalCompositeOperation = 'lighter'; GL.forEach((q, i) => { const v = 0.1 + 0.07 * Math.sin(this.tt * (1.7 + (i % 5) * 0.4) + i * 2.1), r = q[2] * 1.2, gr = this.gl || (this.gl = {}); let o = gr[q[3]]; if (!o) { o = gr[q[3]] = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'), h = x.createRadialGradient(32, 32, 0, 32, 32, 32); h.addColorStop(0, q[3]); h.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = h; x.fillRect(0, 0, 64, 64); } c.globalAlpha = v; c.drawImage(o, q[0] - r, q[1] - r, r * 2, r * 2); }); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
-    if (this.pod) { const f = this.pod, dir = Math.sign(f.v); for (let n = 0; n < f.n; n++) { const q = ((f.t * 0.5 + n * 0.3) % 1), x = f.x - dir * n * 46, y0 = f.y + (n % 2) * 13, edge = Math.max(0, Math.min(1, Math.abs(f.x - f.end) / 60, f.t * 1.4)); if (x < 724) continue;
+    if (this.pod) { const f = this.pod, dir = Math.sign(f.v); for (let n = 0; n < f.n; n++) { const q = ((f.t * 0.5 + n * 0.3) % 1), x = f.x - dir * n * 46, y0 = f.y + (n % 2) * 13, edge = Math.max(0, Math.min(1, Math.abs(f.x - f.end) / 60, f.t * 1.4)); if (x < 724) continue; L.push([y0, () => {
       if (q < 0.66) { const u = q / 0.66, h = Math.sin(Math.max(0, Math.min(1, (u - 0.08) / 0.62)) * Math.PI) * 24; c.globalAlpha = 0.22 * edge; oval('#06163f', x, y0 + 3, 17, 4); c.globalAlpha = 0.5 * edge; oval('#ffffff', x, y0 + 1, 12, 2.2); c.globalAlpha = edge * Math.min(1, (1 - u) * 6, u * 14); an(0, Math.min(5, Math.floor(u * 6)), x, y0 - h + 3, dir < 0, 0.96); }
-      else { c.globalAlpha = 0.24 * edge; oval('#06163f', x, y0 + 5, 17, 5); } } c.globalAlpha = 1; }
+      else { c.globalAlpha = 0.24 * edge; oval('#06163f', x, y0 + 5, 17, 5); } c.globalAlpha = 1; }]); } }
     if (s === 'summer' && !night && I.beach) {
       const bs = this.sp('beach'), cell = (row, f, X, Y, flip, tilt, water) => { if (!bs) return; c.save(); c.translate(X, Y); if (flip) c.scale(-1, 1); if (tilt) c.rotate(tilt); if (water !== undefined) { c.beginPath(); c.rect(-34, -66, 68, 66 + water); c.clip(); } c.drawImage(bs, f * 512, row * 512, 512, 512, -32, -54, 64, 64); c.restore(); };
       // the swimmer in the cap and the man in his ring: side view while they are on their way, facing you when they turn
-      [[752, 235, 26], [775, 455, 18]].forEach((q, n) => { const t = this.tt * 0.35 + n * 2, B = this.bathers[n], x = q[0] + Math.sin(t) * q[2], y = q[1] + Math.cos(t * 0.8) * 7 + Math.sin(this.tt * 2 + n) * 1.5, go = Math.cos(t), sd = (B.x = x, B.y = y, Math.abs(go) > 0.35), a = Math.sin(this.tt * 5 + n); c.globalAlpha = 0.5; oval('#ffffff', x, y + 3, 17 + a * 1.5, 5); c.globalAlpha = 0.9; oval('#2f78c8', x, y + 2.5, 14, 3.6); c.globalAlpha = 1;
+      [[752, 235, 26], [775, 455, 18]].forEach((q, n) => L.push([q[1] + 8, () => { const t = this.tt * 0.35 + n * 2, B = this.bathers[n], x = q[0] + Math.sin(t) * q[2], y = q[1] + Math.cos(t * 0.8) * 7 + Math.sin(this.tt * 2 + n) * 1.5, go = Math.cos(t), sd = (B.x = x, B.y = y, Math.abs(go) > 0.35), a = Math.sin(this.tt * 5 + n); c.globalAlpha = 0.5; oval('#ffffff', x, y + 3, 17 + a * 1.5, 5); c.globalAlpha = 0.9; oval('#2f78c8', x, y + 2.5, 14, 3.6); c.globalAlpha = 1;
         const row = 12 + n * 2 + (sd ? 0 : 1), f = sd ? Math.floor(this.tt * (n ? 3 : 4.5)) % 4 : Math.floor(this.tt * 1.6) % 4, down = sd ? 5 : n ? 11 : 17; cell(row, f, x, y + down, sd && go < 0, 0, 4 - down);
-        c.globalAlpha = 0.6; oval('#5aa2e2', x, y + 5, 13, 2.2); c.globalAlpha = 0.9; if (sd && a > 0.2) [-1, 1].forEach((d) => dot('#ffffff', x + d * (16 + a * 3), y + 1 - a * 4, 1.5)); c.globalAlpha = 1; });
+        c.globalAlpha = 0.6; oval('#5aa2e2', x, y + 5, 13, 2.2); c.globalAlpha = 0.9; if (sd && a > 0.2) [-1, 1].forEach((d) => dot('#ffffff', x + d * (16 + a * 3), y + 1 - a * 4, 1.5)); c.globalAlpha = 1; }]));
       // surfers stay on the face of one wave until it breaks at the beach
-      [[1, 3, 284, 850, 1130, 0, '#f0b43c'], [4, 1, 624, 935, 1385, 9, '#e8604a'], [1, 2, 496, 962, 1125, 17, '#4fb8a8']].forEach((q, n) => { const T = this.tt, B = this.bathers[2 + n], P = 11 + (q[4] - q[3]) / 42, u = ((T + q[5]) % P) / P, ride = u < 0.42, w = ride ? u / 0.42 : (u - 0.42) / 0.58, x = ride ? q[4] - (q[4] - q[3]) * w : q[3] + (q[4] - q[3]) * (w * w * (3 - 2 * w)), y = q[2] + Math.sin(T * 1.3 + n) * 2 + (ride ? 0 : Math.sin(w * Math.PI) * 9), e = ride ? Math.max(0, Math.min(1, w / 0.14, (1 - w) / 0.16)) : 0, l = ride; if (B) { B.x = x; B.y = y; }
+      [[1, 3, 284, 850, 1130, 0, '#f0b43c'], [4, 1, 624, 935, 1150, 9, '#e8604a'], [1, 2, 496, 962, 1125, 17, '#4fb8a8']].forEach((q, n) => L.push([q[2] + 8, () => { const T = this.tt, B = this.bathers[2 + n], P = 11 + (q[4] - q[3]) / 42, u = ((T + q[5]) % P) / P, ride = u < 0.42, w = ride ? u / 0.42 : (u - 0.42) / 0.58, x = ride ? q[4] - (q[4] - q[3]) * w : q[3] + (q[4] - q[3]) * (w * w * (3 - 2 * w)), y = q[2] + Math.sin(T * 1.3 + n) * 2 + (ride ? 0 : Math.sin(w * Math.PI) * 9), e = ride ? Math.max(0, Math.min(1, w / 0.14, (1 - w) / 0.16)) : 0, l = ride; if (B) { B.x = x; B.y = y; }
         const who = [1, 0, 2][n] * 4, she = n === 0 && this.folk.find((o) => o.act && o.act.surf && o.busy > 0);
         const paddler = () => { const by = y - 2 + Math.sin(T * 2.2 + n) * 1.2, st = Math.sin(T * 5 + n), wait = !ride && (w < 0.08 || w > 0.86), hi = (she && she.talk > 0) || (this.who === B && this.talkT > 0), sit = hi || wait; if (she) { she.x = x; she.y = by; } c.globalAlpha = 0.45; oval('#ffffff', x - 24, by + 5, 20, 3); c.globalAlpha = 1; oval('#0f2a60', x + 2, by + 6, 27, 4.2);
           cell(who + (sit ? 1 : 0), hi ? 2 + Math.floor(T * 3) % 2 : wait ? Math.floor(T * 0.8 + n) % 2 : Math.floor(T * 4 + n) % 4, x, by + 4, false, 0, 3); c.globalAlpha = 0.9; [-1, 1].forEach((d) => { if (!sit && st * d > 0) { dot('#ffffff', x + 15, by + 5 + d * 3, 2.2); dot('#ffffff', x + 11 - st * 3, by + 4 + d * 5, 1.4); } }); c.globalAlpha = 1; };
@@ -796,9 +914,10 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
         // board and rider lean into the face of the wave
         c.restore(); c.globalAlpha = 1; const cu = Math.sin(T * 1.9 + n * 2), bx = x + (l ? -1 : 1) * (22 + cu * 7), by = y - 7 - cu * 4 * e; if (she) { she.x = x; she.y = y; }
         const up = w < 0.16 ? Math.min(3, Math.floor(w / 0.04)) : w > 0.92 ? 1 : -1; cell(who + (up < 0 ? 3 : 2), up < 0 ? Math.floor(T * 1.4 + n) % 4 : up, bx, by + 6, l, up < 0 ? 0.08 - cu * 0.1 : 0);
-        c.globalAlpha = e * 0.9; for (let k = 1; k < 7; k++) dot('#ffffff', bx - (l ? -1 : 1) * (14 + k * 5), by + 1 + Math.sin(T * 11 + k) * 1.5, 2.6 - k * 0.25); c.globalAlpha = 1; });
+        c.globalAlpha = e * 0.9; for (let k = 1; k < 7; k++) dot('#ffffff', bx - (l ? -1 : 1) * (14 + k * 5), by + 1 + Math.sin(T * 11 + k) * 1.5, 2.6 - k * 0.25); c.globalAlpha = 1; }]));
     }
-    this.spray.forEach((p) => { c.globalAlpha = Math.max(0, 1 - p.t * 1.1); dot(night ? '#c9d6ff' : '#ffffff', p.x, p.y, 2.2 - p.t); }); c.globalAlpha = 1;
+    this.spray.forEach((p) => L.push([p.y + 8, () => { c.globalAlpha = Math.max(0, 1 - p.t * 1.1); dot(night ? '#c9d6ff' : '#ffffff', p.x, p.y, 2.2 - p.t); c.globalAlpha = 1; }]));
+    L.sort((a, q) => a[0] - q[0]).forEach((e) => e[1]());
     if (!night) { this.gulls.forEach((o, n) => { const glide = Math.sin(o.p * 0.7 + n) > 0; bird(0, glide ? 4 : FL[Math.floor(o.p * 6) % 4], o.x, o.y + Math.sin(o.p * 0.8) * 12, o.v, 0.74 + n * 0.07); });
       this.peck.forEach((o) => { if (o.st) bird(kind(o.k), o.st === 2 && o.t > 1.5 && o.t < 3 ? 4 : FL[Math.floor(o.t * 11) % 4], o.x, o.y - 8, o.dir, size[kind(o.k)], false); });
       if (this.flock) { const f = this.flock; for (let n = 0; n < f.n; n++) { const r = Math.ceil(n / 2), sd = n % 2 ? 1 : -1; bird(f.k, FL[Math.floor(this.tt * 9 + n * 1.3) % 4], f.x - Math.sign(f.v) * r * 26, f.y + sd * r * 17 + Math.sin(this.tt * 2 + n) * 3, f.v, f.k === 2 ? 0.46 : 0.56); } }
@@ -833,11 +952,15 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }, GY = TOWN.badges, q = this.state.gym;
     // every key that is down counts: the newest one gives the direction he looks, two together walk diagonally
     const aim = this.aim = () => { const L = this.keys || [], v = L.map((q) => k[q]), z = v[v.length - 1]; if (!z) { this.held = null; return; } const o = v.slice().reverse().find((q) => (q[0] === 0) !== (z[0] === 0)), r = o ? 0.7071 : 1; this.held = [(z[0] + (o ? o[0] : 0)) * r, (z[1] + (o ? o[1] : 0)) * r, z]; };
-    return { ...this.themeVals(), ...Object.fromEntries(GY.flatMap((x, i) => [['gb' + i, () => this.setState({ gym: i })], ['gc' + i, i === q ? 'on' : 'off'], ['gp' + i, i === q ? 'true' : 'false']])), flipClass: this.state.flipped ? 'flipped' : '', flipHint: this.state.flipped ? 'Flip back to read about me' : 'Flip the card to see my skills', flipCard: (e) => this.flipCard(e), gName: GY[q][0], gText: GY[q][1], gList: GY[q][2], stageRef: this.stageRef, cvRef: this.cvRef, textRef: this.textRef, bubRef: this.bubRef, botRef: this.botRef, endRef: this.endRef, stageH: this.state.stageH, farLabel: this.state.far ? 'Come closer' : 'Whole town', farTap: (e) => { e.stopPropagation(); this.quiet(); this.setState({ far: !this.state.far }); },
+    return this.vals2 = { ...this.themeVals(), ...Object.fromEntries(GY.flatMap((x, i) => [['gb' + i, () => this.setState({ gym: i })], ['gc' + i, i === q ? 'on' : 'off'], ['gp' + i, i === q ? 'true' : 'false']])), flipClass: this.state.flipped ? 'flipped' : '', flipHint: this.state.flipped ? 'Flip back to read about me' : 'Flip the card to see my skills', flipCard: (e) => this.flipCard(e), gName: GY[q][0], gText: GY[q][1], gList: GY[q][2], stageRef: this.stageRef, cvRef: this.cvRef, textRef: this.textRef, bubRef: this.bubRef, botRef: this.botRef, endRef: this.endRef, stageH: this.state.stageH, farLabel: this.state.far ? 'Come closer' : 'Whole town', farTap: (e) => { e.stopPropagation(); this.quiet(); this.setState({ far: !this.state.far }); },
       ...Object.fromEntries(Object.keys(this.tagRefs).flatMap((n) => [['tag_' + n, this.tagRefs[n]], ['go_' + n, (e) => this.visit(n, e)]])),
       swimYes: (e) => { e.stopPropagation(); this.answer(true); }, swimNo: (e) => { e.stopPropagation(); this.answer(false); }, hoRef: this.hoRef, back: () => this.leaveRoom(), play: (e) => { e.stopPropagation(); if (!this.state.game) this.toggleGame(); }, goTop: (e) => this.side(e, 'top'), goAbout: (e) => this.side(e, 'about'), goSkills: (e) => this.side(e, 'skills'), goResume: (e) => this.side(e, 'resume'), goProjects: (e) => this.side(e, 'projects'), goMore: (e) => this.side(e, 'more'), goHackathons: (e) => this.side(e, 'hackathons'), goResearch: (e) => this.side(e, 'research'), goContact: (e) => this.side(e, 'contact'), askRef: this.askRef,
       padRef: this.padRef, farRef: this.farRef, talk: (e) => { e.stopPropagation(); clearTimeout(this.hello); this.hush(); if (!this.greet()) this.say('Nobody close enough to talk to.', this.me, 1800); },
-      robot: (e) => { e.stopPropagation(); this.hello5(); },
+      robot: (e) => { e.stopPropagation(); if (!this.playing() || !this.ready) return;
+        if (e.detail) { const r = this.stage.getBoundingClientRect(), z = r.width / (this.stage.clientWidth || r.width), x = (e.clientX - r.left) / z / this.s + this.cam, y = (e.clientY - r.top) / z / this.s + (this.camY || 0), m = this.me;
+          const other = this.folk.some((o) => Math.abs(x - o.x) < 15 && y > o.y - 46 && y < o.y + 4) || this.pets.some((o) => Math.abs(x - o.x) < 18 && y > o.y - 26 && y < o.y + 6) || Object.keys(this.W.buildings).some((n) => { const q = this.door(n); return Math.abs(x - q[0]) < 22 && y > q[1] - 46 && y < q[1] + 6; }) || (this.state.season === 'winter' && this.seals.some((o) => Math.abs(x - o.x) < 27 && y > o.y - 36 && y < o.y + 4));
+          if (other) { this.vals2.onStage(e); return; } }
+        if (this.cv.focus) this.cv.focus({ preventScroll: true }); this.botTalk(); },
       keyDown: (e) => {
         if (!this.playing()) return;
         const K = e.key.length === 1 ? e.key.toLowerCase() : e.key, btn = e.target && e.target.tagName === 'BUTTON', ent = K === 'Enter' || K === ' ';
@@ -856,8 +979,9 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
         if (this.santa && Math.abs(x - this.santa.x) < 76 && Math.abs(y - this.santaY(this.santa.x)) < 46) { const f = this.santa; for (let k = 0; k < 3; k++) { const q = this.close('by', f.x + (k - 1) * 44, Math.min(930, this.santaY(f.x) + 220 + k * 24)); this.gifts.push({ x: f.x + (k - 1) * 12, y: this.santaY(f.x) + 14, tx: q[0], g: q[1], t: -k * 0.18, k: (k * 3 + 1) % 8 }); } f.hold = 0.8; this.say('Ho ho ho! Merry Christmas!', { x: Math.max(150, Math.min(1290, f.x)), y: this.santaY(f.x) + 30 }, 3200); return; }
         const pet = this.pets.find((o) => Math.abs(x - o.x) < 18 && y > o.y - 26 && y < o.y + 6); if (pet) { pet.path = []; pet.t = 0; pet.wait = 3; pet.cool = 10; pet.happy = this.tt + 2.6; this.talkT = 3; this.say(pet.dog ? 'Woof woof!' : 'Purrrr...', pet, 2200); return; }
         const who = this.folk.find((o) => Math.abs(x - o.x) < 15 && y > o.y - 46 && y < o.y + 4); if (who) { if (m.swim) return; this.go(who.x + (m.x < who.x ? -24 : 24), who.y + 3, () => this.chat(who)); who.path = []; who.t = 0; who.wait = 6; return; }
+        if (m.swim && this.state.season === 'winter') { const o = this.seals.find((q) => Math.abs(x - q.x) < 27 && y > q.y - 36 && y < q.y + 4); if (o) { if (this.who === m) this.quiet(); if (Math.hypot(m.x - o.x, m.y - o.y) < 60) this.sealStart(o); else { const side = m.x < o.x ? -1 : 1; this.go(o.x + side * 40, o.y - 2, () => { if (Math.hypot(m.x - o.x, m.y - o.y) < 76) { m.face = o.x < m.x ? -1 : 1; this.sealStart(o); } }); } return; } }
         const hit = Object.keys(this.W.buildings).find((n) => { const q = this.W.buildings[n].box; return x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3]; }); if (hit) { this.visit(hit, e); return; }
-        this.hush(); const planks = x > 816 && x < 880 && y > 488 && y < 700, sea = !planks && !this.free(x, y) && (this.isSea(x, y) || (x > 672 && this.inWater(x, y)));
+        this.hush(); const planks = (x > 816 && x < 880 && y > 488 && y < 700) || (x > 1214 && x < 1250 && y > 570 && y < 680), sea = !planks && !this.free(x, y) && (this.isSea(x, y) || (x > 672 && this.inWater(x, y)));
         if (m.swim) { if (this.who === m) this.quiet(); const w = this.close('sea', x, y), l = this.close('by', x, y); if (sea || Math.hypot(w[0] - x, w[1] - y) < Math.hypot(l[0] - x, l[1] - y)) this.go(w[0], w[1]); else this.ashore(x, y, () => { m.run = false; this.go(x, y); }); return; }
         if (sea) { const q = this.close('sea', x, y); m.run = false; if (this.who === m) this.quiet(); this.go(x, y, () => this.askSwim(q[0], q[1])); return; }
         if (y > 60) { if (this.who === m) this.quiet(); m.run = false; this.go(x, y); }
