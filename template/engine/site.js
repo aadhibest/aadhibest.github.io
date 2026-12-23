@@ -28,7 +28,7 @@ class Page {
   }
   unlisten() { ['ak-choice', 'storage', 'pageshow', 'focus'].forEach((n) => window.removeEventListener(n, this.follow)); document.removeEventListener('visibilitychange', this.follow); if (this.bc) this.bc.close(); clearInterval(this.clock); }
   toggleGame() {
-    const on = !this.state.game; if (this.isTown) this.leaveRoom(); if (on && this.isTown) this.shrinkIn(); this.choose({ game: on });
+    const on = !this.state.game; if (this.isTown) this.leaveRoom(); if (on && this.isTown && this.shrinkIn()) return; this.choose({ game: on });
     if (on && !this.isTown) { const home = document.querySelector('.nav a'); if (home) home.click(); }
   }
   slide(e, d) { const s = e.currentTarget.closest('.gal').querySelector('.strip'), w = s.querySelector('.shot').offsetWidth + 24, m = s.scrollWidth - s.clientWidth; let x = s.scrollLeft + d * w; if (d > 0 && s.scrollLeft > m - 12) x = 0; if (d < 0 && s.scrollLeft < 12) x = m; s.scrollTo({ left: x, behavior: 'smooth' }); }

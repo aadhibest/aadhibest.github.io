@@ -58,7 +58,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   // the picture of the town follows the season and time that are switched on, whoever switched them
   turn() {
     const n = this.key() + (this.state.game ? '+' : '-'); if (this.asked === n || !this.stage) return; this.asked = n;
-    if (!this.state.game) { if (this.veil) this.unveil(); this.still(); return; }
+    if (!this.state.game) { if (this.veil && this.veilIn) this.unveil(true); this.still(); return; }
     this.stage.style.backgroundImage = ''; this.seed();
     this.load().then(() => {
       if (!this.live || !this.state.game) return; if (this.cv) this.cv.style.backgroundImage = 'none';
@@ -83,36 +83,60 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   }
   focus() { if (this.cv && this.cv.focus) this.cv.focus({ preventScroll: true }); }
   // coming back from a project page, he steps out of the door he went in by
-  // game mode switched on here: he and the robot stand large, then shrink down into their places in the town
+  // game mode switched on here: he and the robot step off the About me card, turn into white shapes and shrink into their places in the town
   shrinkIn() {
-    if ((this.mq && this.mq.matches) || this.veil || !this.stage) return;
-    const s = this.state.season, A = this.A, css = getComputedStyle(this.stage.closest('.site')), make = (box, style) => { const d = box.appendChild(document.createElement('div')); d.style.cssText = 'position:absolute;left:0;top:0;' + style; return d; };
-    const v = this.veil = make(document.body, 'right:0;bottom:0;position:fixed;z-index:1000;overflow:hidden'); v.className = 'shrink'; v.setAttribute('aria-hidden', 'true');
-    const c1 = css.getPropertyValue('--tint').trim() || '#e6f7ee', c2 = css.getPropertyValue('--card').trim() || '#ffffff', bg = make(v, 'right:0;bottom:0;opacity:0;transition:opacity .22s;background:repeating-linear-gradient(0deg,' + c1 + ' 0 22px,' + c2 + ' 22px 44px)');
-    requestAnimationFrame(() => { bg.style.opacity = 1; });
-    const w0 = window.innerWidth, h0 = window.innerHeight, turned = () => { if (window.innerWidth !== w0 || Math.abs(window.innerHeight - h0) > 120) drop(); }, drop = () => { clearTimeout(this.veilT); window.removeEventListener('resize', turned); v.remove(); if (this.veil === v) this.veil = null; };
-    this.unveil = drop; window.addEventListener('resize', turned);
-    if (this.me && !this.me.swim) this.me.d = 'd'; if (this.bot) this.bot.d = 'd';
-    this.veilT = setTimeout(drop, 8000);
-    Promise.all([this.pic(A.hero[s], 'hero_' + s), this.pic(A.robot[s], 'robot_' + s)]).then(() => {
-      if (this.veil !== v) return; const hi = this.img['hero_' + s], ri = this.img['robot_' + s]; if (!hi || !ri) { drop(); return; }
-      const R = this.W.hero.robot, W = window.innerWidth, H = window.innerHeight, k = Math.max(2, Math.floor(Math.min(H * 0.42 / 70, W * 0.7 / 110)));
-      // one frame of a sheet, in the light the town will have, drawn at k times its size so that it only ever gets smaller
-      const sprite = (name, w, h, row) => { const sheet = this.sp(name), c = v.appendChild(document.createElement('canvas')); c.width = w * 4; c.height = h * 4; c.style.cssText = 'position:absolute;left:0;top:0;width:' + w * k + 'px;height:' + h * k + 'px;transform-origin:0 0;image-rendering:pixelated'; c.getContext('2d').drawImage(sheet, 0, row * h * 4, w * 4, h * 4, 0, 0, w * 4, h * 4); return c; };
-      const me = sprite('hero_' + s, 64, 70, this.HR.idle_down[0]), bot = sprite('robot_' + s, R.w, R.h, R.d), x = W / 2 - 24 * k, y = H / 2 + 34 * k;
-      const put = (el, px, py, q) => { el.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px) scale(' + q + ')'; };
-      put(me, x - 32 * k, y - 66 * k, 1); put(bot, x + 52 * k - R.w * k / 2, y - (R.h + 4) * k, 1);
-      const t0 = Date.now(), go = () => {
-        if (this.veil !== v) return;
-        if (!(this.ready && this.live === this.key() && this.cv && this.cv.width) || Date.now() - t0 < 650) { if (Date.now() - t0 < 6000) requestAnimationFrame(go); else drop(); return; }
-        const r = this.cv.getBoundingClientRect(), z = this.s, m = this.me, b = this.bot, at = (wx, wy) => [r.left + (wx - this.cam) * z, r.top + (wy - (this.camY || 0)) * z];
-        const a = at(m.x, m.y), c = at(b.x, b.y - 3), q = z / k, qb = z * R.z / k;
-        me.style.transition = bot.style.transition = 'transform .85s steps(10, end)'; bg.style.transition = 'opacity .5s .5s';
-        put(me, a[0] - 32 * z, a[1] - 66 * z, q); put(bot, c[0] - R.w / 2 * z * R.z, c[1] - (R.h - 2) * z * R.z, qb); bg.style.opacity = 0;
-        setTimeout(drop, 1050);
-      };
-      requestAnimationFrame(go);
-    });
+    if (this.veil) return true;
+    const root = this.stage && this.stage.closest('.site'), fig = root && root.querySelector('.face.front .me');
+    if ((this.mq && this.mq.matches) || !fig) return false;
+    const css = getComputedStyle(root), col = (k, d) => css.getPropertyValue(k).trim() || d, ink = col('--ink', '#23284a'), c1 = col('--tint', '#e6f7ee'), c2 = col('--card', '#ffffff');
+    const v = this.veil = document.body.appendChild(document.createElement('div')); v.className = 'shrink'; v.setAttribute('aria-hidden', 'true'); v.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;overflow:hidden';
+    const still = (e) => e.preventDefault(); v.addEventListener('wheel', still, { passive: false }); v.addEventListener('touchmove', still, { passive: false });
+    const timers = [], later = (ms, fn) => timers.push(setTimeout(() => { if (this.veil === v) fn(); }, ms)), enter = () => { if (!this.veilIn) { this.veilIn = true; this.choose({ game: true }); } };
+    let w0 = 0, h0 = 0; const turned = () => { if (w0 && (window.innerWidth !== w0 || Math.abs(window.innerHeight - h0) > 120)) drop(); };
+    // the game is switched on however this ends; quiet is for when somebody switched it off again
+    const drop = (quiet) => { timers.forEach(clearTimeout); window.removeEventListener('resize', turned); fig.style.visibility = ''; v.remove(); if (this.veil === v) this.veil = null; if (quiet !== true) enter(); };
+    this.veilIn = false; this.unveil = drop; window.addEventListener('resize', turned); later(12000, drop);
+    const s = this.state.season, A = this.A, n = this.key(), got = Promise.all([this.pic(A.hero[s], 'hero_' + s), this.pic(A.robot[s], 'robot_' + s)]);
+    this.pic(A.map[n], 'map_' + n); this.pic(A.cut[s], 'cut_' + s); this.pic(A.sea[s], 'sea_' + s);
+    const flip = this.state.flipped; if (flip) this.setState({ flipped: false });
+    const boxes = [...fig.querySelectorAll('.fr')], pics = boxes.map((b) => b.querySelector('img'));
+    const make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const tone = (src, fill) => { const c = make(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = fill; g.fillRect(0, 0, c.width, c.height); return c; };
+    // a white shape with a thin edge, so that it shows on light ground too
+    const ghost = (src, o) => { const c = make(src.width, src.height), g = c.getContext('2d'), d = tone(src, ink); [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, -o], [-o, o], [o, o]].forEach((q) => g.drawImage(d, q[0], q[1])); g.drawImage(tone(src, '#eef3ff'), 0, 0); return c; };
+    // one figure: its colours with the white shape on top, placed by its top left corner
+    const actor = (src, w, h, x, y, white, smooth) => { const d = v.appendChild(document.createElement('div')); d.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px;height:' + h + 'px;transform-origin:0 0;transform:translate(' + x + 'px,' + y + 'px)';
+      const top = ghost(src, Math.max(1, Math.round(1.5 * src.width / w))); [src, top].forEach((c) => { c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:' + (smooth ? 'auto' : 'pixelated'); d.appendChild(c); }); top.style.opacity = white; top.style.transition = 'opacity .25s'; return { d, top }; };
+    const lift = () => {
+      if (this.veil !== v) return; if (pics.length < 2 || pics.some((i) => !i || !i.naturalWidth)) { drop(); return; }
+      w0 = window.innerWidth; h0 = window.innerHeight;
+      const bg = v.appendChild(document.createElement('div')); bg.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;transition:opacity .45s;background:repeating-linear-gradient(0deg,' + c1 + ' 0 22px,' + c2 + ' 22px 44px)';
+      const at0 = boxes.map((b) => b.getBoundingClientRect()), big = pics.map((i, k) => { const w = i.naturalWidth / 8, c = make(w, i.naturalHeight), r = at0[k]; c.getContext('2d').drawImage(i, 0, 0, w, i.naturalHeight, 0, 0, w, i.naturalHeight); return actor(c, r.width, r.height, r.left, r.top, 0, true); });
+      fig.style.visibility = 'hidden'; requestAnimationFrame(() => requestAnimationFrame(() => { bg.style.opacity = 1; }));
+      later(520, () => { big.forEach((a) => { a.top.style.opacity = 1; }); });
+      later(880, () => got.then(() => {
+        if (this.veil !== v) return; const R = this.W.hero.robot; if (!this.img['hero_' + s] || !this.img['robot_' + s]) { drop(); return; }
+        // the walking sprites take over at the same height, standing on the same spot: [sheet, w, h, row, foot x, foot y, head y]
+        const L = [['hero_' + s, 64, 70, this.HR.idle_down[0], 32, 66, { winter: 8, spring: 13, summer: 13, autumn: 11 }[s]], ['robot_' + s, R.w, R.h, R.d, R.w / 2, R.h - 2, s === 'winter' ? 5 : 9]];
+        // where the feet, the head and the middle of the body are inside a waving frame
+        const F = [[0.62, 0.995, 0.007], [0.571, 0.928, 0.009]];
+        const small = L.map((q, k) => { const [name, w, h, row, fx, fy, hy] = q, r = at0[k], K = 0.66 * r.height * (F[k][1] - F[k][2]) / (fy - hy), ay = k ? (fy + hy) / 2 : fy, by = k ? (F[k][1] + F[k][2]) / 2 : F[k][1], c = make(w * 4, h * 4); c.getContext('2d').drawImage(this.sp(name), 0, row * h * 4, w * 4, h * 4, 0, 0, w * 4, h * 4);
+          const a = actor(c, w * K, h * K, r.left + F[k][0] * r.width - fx * K, r.top + by * r.height - ay * K, 1, false); big[k].d.remove(); return { ...a, K, fx, fy }; });
+        if (this.me && !this.me.swim) this.me.d = 'd'; if (this.bot) this.bot.d = 'd';
+        enter(); const t0 = Date.now(), go = () => {
+          if (this.veil !== v) return;
+          if (!(this.ready && this.state.game && this.live === this.key() && this.cv && this.cv.width) || Date.now() - t0 < 260) { if (Date.now() - t0 < 6000) requestAnimationFrame(go); else drop(); return; }
+          const r = this.cv.getBoundingClientRect(), z = this.s, m = this.me, b = this.bot, at = (wx, wy) => [r.left + (wx - this.cam) * z, r.top + (wy - (this.camY || 0)) * z];
+          [[at(m.x, m.y), z], [at(b.x, b.y - 3), z * R.z]].forEach((t, k) => { const a = small[k], q = t[1] / a.K; a.d.style.transition = 'transform .85s steps(8, end)'; a.d.style.transform = 'translate(' + (t[0][0] - a.fx * a.K * q) + 'px,' + (t[0][1] - a.fy * a.K * q) + 'px) scale(' + q + ')'; });
+          later(900, () => { small.forEach((a) => { a.top.style.opacity = 0; }); bg.style.opacity = 0; });
+          later(1420, drop);
+        };
+        requestAnimationFrame(go);
+      }));
+    };
+    // bring the card to the middle of the screen, then wait until the page is still
+    later(flip ? 750 : 0, () => { fig.scrollIntoView({ behavior: 'smooth', block: 'center' }); const t0 = Date.now(); let last = null, same = 0; const wait = () => { if (this.veil !== v) return; const y = fig.getBoundingClientRect().top; same = last !== null && Math.abs(y - last) < 0.5 ? same + 1 : 0; last = y; if ((same >= 8 && Date.now() - t0 > 250) || Date.now() - t0 > 1600) Promise.all(pics.map((i) => i && i.decode ? i.decode().catch(() => {}) : 0)).then(lift); else requestAnimationFrame(wait); }; requestAnimationFrame(wait); });
+    return true;
   }
   comeOut() {
     let k = null; try { k = sessionStorage.getItem('ak-door'); } catch (e) {} const b = k && this.W.buildings[k]; if (!b) return;
@@ -292,8 +316,44 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   // closing the question means no; it comes back only after a new key press towards the water
   hush() { if (this.asking) { if (this.asking !== 'door') this.nag = false; const a = document.activeElement; if (a && this.ask && this.ask.contains(a) && this.cv.focus) this.cv.focus({ preventScroll: true }); } this.asking = false; if (this.ask) this.ask.style.visibility = 'hidden'; }
   answer(yes) { if (!this.asking) return; if (this.asking === 'door') { const k = this.doorK; this.hush(); if (yes) this.enter(k); return; } if (yes) this.dive(); else { this.hush(); this.say('Maybe later.', this.me, 1800); } }
+  frozen(X, Y, T, night) {
+    const c = this.cv.getContext('2d'), ice = night ? '#93a8d8' : '#dff3fb', deep = night ? '#6f86bc' : '#a9d6ea', edge = night ? '#4a5f95' : '#6ba6c6', white = night ? '#d5e2ff' : '#ffffff';
+    const oval = (x, y, rx, ry, fill) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.3); c.fillStyle = fill; c.fill(); };
+    const line = (pts, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](X + p[0], Y + p[1])); c.stroke(); };
+    const spike = (x, y, w, h) => { c.beginPath(); c.moveTo(x - w, y); c.lineTo(x + w, y); c.lineTo(x, y + h); c.closePath(); c.fillStyle = ice; c.fill(); c.strokeStyle = edge; c.lineWidth = 0.7; c.stroke(); };
+    c.save(); c.lineJoin = 'round';
+    // the big basin, leaving the column and the top bowl uncovered
+    c.save(); c.beginPath(); c.ellipse(X, Y - 11.5, 35, 20.5, 0, 0, 6.3); c.ellipse(X, Y - 35.5, 20.5, 15, 0, 0, 6.3); c.rect(X - 5.5, Y - 24, 11, 14); c.clip('evenodd');
+    oval(X, Y - 11.5, 35, 20.5, ice); oval(X + 4, Y - 9, 27, 13, deep); oval(X - 2, Y - 10, 24, 11, ice);
+    line([[-33, -12], [-24, -8], [-18, -10], [-12, -2], [-2, 2], [3, 7]], white, 0.9); line([[-18, -10], [-20, -1], [-27, 3]], white, 0.7); line([[30, -16], [22, -7], [24, -1], [14, 6]], white, 0.8); line([[22, -7], [10, -8], [7, -3]], white, 0.6);
+    c.restore();
+    // frozen streams from the top bowl down to the ice
+    [[-18, -30, -26, -8], [18, -30, 27, -9], [-9, -23, -13, 2], [10, -23, 14, 3]].forEach((f) => { c.lineCap = 'round'; const curve = (col, w, dx) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(X + f[0] + dx, Y + f[1]); c.quadraticCurveTo(X + f[2] + dx, Y + f[1] + 1, X + f[2] + dx, Y + f[3]); c.stroke(); }; curve(edge, 3.6, 0); curve(ice, 2.4, 0); curve(white, 0.8, -0.5); oval(X + f[2], Y + f[3] + 0.5, 4, 2.2, ice); });
+    // top bowl: ice, and a fringe of icicles
+    oval(X, Y - 36, 16.5, 11.5, ice); oval(X + 3, Y - 35, 10, 6.5, deep); line([[-12, -38], [-5, -34], [-3, -28]], white, 0.8); line([[13, -40], [6, -37], [8, -31]], white, 0.7);
+    [7, 11, 6, 9, 13, 8, 10, 6, 12, 7].forEach((h, i) => { const a = Math.PI * (0.08 + i * 0.093); spike(X + Math.cos(a) * 20, Y - 36 + Math.sin(a) * 14, 1.9, h); });
+    // the jet, stopped in mid air
+    [[0, -64, 2.6], [-6, -59, 1.8], [6, -58, 1.8]].forEach((j) => { c.beginPath(); c.moveTo(X - j[2], Y - 49); c.lineTo(X + j[0], Y + j[1]); c.lineTo(X + j[2], Y - 49); c.closePath(); c.fillStyle = ice; c.fill(); c.strokeStyle = edge; c.lineWidth = 0.7; c.stroke(); });
+    oval(X, Y - 49.5, 4.6, 2.6, white);
+    // glints that come and go
+    [[-22, -6], [19, -2], [-4, 5], [0, -62], [15, -31]].forEach((g, i) => { const k = Math.sin(T * 2.1 + i * 2.3); if (k < 0.55) return; const r = (k - 0.55) * 7; line([[g[0] - r, g[1]], [g[0] + r, g[1]]], white, 0.8); line([[g[0], g[1] - r], [g[0], g[1] + r]], white, 0.8); });
+    c.restore();
+  }
   splash(x, y) { for (let i = 0; i < 16; i++) this.spray.push({ x, y, u: (Math.random() - 0.5) * 90, v: -50 - Math.random() * 80, t: 0 }); }
-  dive() { this.hush(); const m = this.me, q = this.close('sea', m.x + (this.want[0] - m.x) * 0.1, m.y + (this.want[1] - m.y) * 0.1); if (!q) return; m.dv = this.tt; m.d0 = [m.x, m.y]; m.swim = true; m.x = q[0]; m.y = q[1]; m.face = this.want[0] < m.x ? -1 : 1; this.trail = [[this.bot.x, this.bot.y], [m.x, m.y]]; clearTimeout(this.sp1); this.sp1 = setTimeout(() => this.splash(m.x, m.y), 820); this.go(this.want[0], this.want[1]); this.say({ winter: 'B-b-brrr! Worth it.', spring: 'Fresh, but good!', summer: 'The water is perfect!', autumn: 'These waves are great!' }[this.state.season], m, 2800); }
+  // he jumps the way he was heading, out into open water and never back towards the shore
+  landing(x, y, wx, wy) {
+    const a0 = Math.atan2(wy - y, wx - x);
+    for (const turn of [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75]) for (const r of [60, 68, 52, 76, 44, 86, 36, 96, 108]) { const q = [x + Math.cos(a0 + turn) * r, y + Math.sin(a0 + turn) * r]; if (this.isSea(q[0], q[1])) return q; }
+    return this.close('sea', wx, wy);
+  }
+  dive() {
+    this.hush(); const m = this.me, want = this.want, q = this.landing(m.x, m.y, want[0], want[1]); if (!q) return;
+    const jx = q[0] - m.x, jy = q[1] - m.y; m.dv = this.tt; m.d0 = [m.x, m.y]; m.da = Math.atan2(jy, jx); m.swim = true; m.x = q[0]; m.y = q[1]; if (Math.abs(jx) > 8) m.face = jx < 0 ? -1 : 1; m.sd = Math.abs(jx) * 1.15 >= Math.abs(jy) ? 'r' : jy > 0 ? 'd' : 'u'; m.path = []; m.then = null; m.mode = 'idle'; m.t = 0;
+    this.trail = [[this.bot.x, this.bot.y], [m.x, m.y]]; clearTimeout(this.sp1); this.sp1 = setTimeout(() => this.splash(q[0], q[1]), 820);
+    // further out than he landed: swim on to it once he is in
+    clearTimeout(this.sp2); if ((want[0] - q[0]) * jx + (want[1] - q[1]) * jy > 0 && Math.hypot(want[0] - q[0], want[1] - q[1]) > 24) this.sp2 = setTimeout(() => { if (m.swim && m.mode === 'idle' && !this.held) this.go(want[0], want[1]); }, 960);
+    this.say({ winter: 'B-b-brrr! Worth it.', spring: 'Fresh, but good!', summer: 'The water is perfect!', autumn: 'These waves are great!' }[this.state.season], m, 2800);
+  }
   leave(then, to) { const m = this.me, q = to ? this.close('by', to[0], to[1]) : this.close('by', m.x, m.y); this.splash(m.x, m.y); m.swim = false; if (q) { m.x = q[0]; m.y = q[1]; } m.path = []; m.mode = 'idle'; m.t = 0; m.d = 'd'; this.trail = [[this.bot.x, this.bot.y], [m.x, m.y]]; if (then) then(); }
   ashore(x, y, then) { const l = this.close('by', x, y), q = this.close('sea', l[0], l[1]); let best = q; const m = this.me, c = this.close('by', m.x, m.y); if (Math.hypot(c[0] - x, c[1] - y) < Math.hypot(l[0] - m.x, l[1] - m.y)) best = this.close('sea', c[0], c[1]); this.go(best[0], best[1], () => this.leave(then)); }
   // the sleigh crosses the town in one straight line, another one each time
@@ -474,7 +534,9 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const me = this.me, b = this.bot, five = me.mode === 'emote' && me.em === 'five', D = { d: 'down', u: 'up', r: 'right', l: 'left' }[me.d], L = [];
     (I['props_' + K] || []).forEach((q) => { const p = q.p; if (see(p.x, p.y, p.w, p.h)) L.push([p.foot, () => c.drawImage(q.c, p.x, p.y, p.w, p.h)]); });
     if (W.fountain && see(W.fountain[0] - 50, W.fountain[1] - 70, 100, 110)) L.push([W.fountain[1] + 18.5, () => {
-      const X = W.fountain[0], Y = W.fountain[1], T = this.tt, a0 = night ? '#cfe0ff' : '#ffffff', b0 = night ? '#8fb4ff' : '#c9f1ff', slow = s === 'winter' ? 0.75 : 1; c.lineCap = 'round';
+      const X = W.fountain[0], Y = W.fountain[1], T = this.tt, a0 = night ? '#cfe0ff' : '#ffffff', b0 = night ? '#8fb4ff' : '#c9f1ff', slow = 1; c.lineCap = 'round';
+      // in winter it is frozen solid: ice on both basins, the falling water caught as icicles
+      if (s === 'winter') { this.frozen(X, Y, T, night); return; }
       for (let q = 0; q < 7; q++) { const a = q * 0.898 + T * 0.35, r = 25 + (q % 3) * 4; c.globalAlpha = 0.5; c.strokeStyle = a0; c.lineWidth = 1.1; c.beginPath(); c.ellipse(X, Y - 14, r, r * 0.72, 0, a, a + 0.32); c.stroke(); }
       for (let q = 0; q < 9; q++) { const a = q * 0.698 + 0.2, co = Math.cos(a), si = Math.sin(a), at = (u) => { const r = 19 + 12.5 * u; return [X + co * r, Y + si * r * 0.73 - (36 + 8 * u - 29.5 * u * u)]; }, u0 = si < -0.2 ? 0.62 : 0.02; c.globalAlpha = 0.5; c.strokeStyle = b0; c.lineWidth = 1.9; c.beginPath(); for (let u = u0; u <= 1.001; u += 0.098) { const p = at(u); if (u === u0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); } c.stroke();
         for (let n = 0; n < 4; n++) { const u = (T * 1.25 * slow + n / 4 + q * 0.37) % 1; if (u < u0) continue; const p = at(u); c.globalAlpha = 0.95; dot(a0, p[0], p[1], 1.15 + u * 0.5); }
@@ -482,7 +544,10 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
       for (let q = 0; q < 8; q++) { const u = (T * 1.5 * slow + q * 0.125) % 1, d = Math.sin(q * 2.4) * 7; c.globalAlpha = 0.95 - u * 0.3; dot(a0, X + d * u, Y - 50 - 34 * u * (1 - u) * 1.3 + 13 * u * u, 1.7 - u * 0.5); } c.globalAlpha = 1; }]);
     L.push([me.y, () => {
       if (me.swim) { const mv = me.mode !== 'idle', t = this.tt, i = this.sp('swim_' + s), jump = (t - (me.dv || -9)) / 0.95, F = me.face || 1, cell = (r, f, x, y, flip) => { if (!i) return; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(i, f * 304, r * 272, 304, 272, -38, -44, 76, 68); c.restore(); };
-        if (jump < 1) { const q = jump * jump * (3 - 2 * jump), x = me.d0[0] + (me.x - me.d0[0]) * q, y = me.d0[1] + (me.y - me.d0[1]) * q - Math.sin(Math.min(1, jump * 1.1) * Math.PI) * 24, f = jump < 0.2 ? 0 : jump < 0.42 ? 1 : jump < 0.8 ? 2 : 3; sh(x, me.d0[1] + (me.y - me.d0[1]) * q, 12); cell(2, f, x, f === 3 ? me.y - 10 : y - 20, F < 0); return; }
+        if (jump < 1) { const q = jump * jump * (3 - 2 * jump), x = me.d0[0] + (me.x - me.d0[0]) * q, y = me.d0[1] + (me.y - me.d0[1]) * q - Math.sin(Math.min(1, jump * 1.1) * Math.PI) * 24, f = jump < 0.2 ? 0 : jump < 0.42 ? 1 : jump < 0.8 ? 2 : 3; sh(x, me.d0[1] + (me.y - me.d0[1]) * q, 12);
+          // while he is in the air he points where he is going, also straight up or down
+          if (f === 2 && i) { let th = F < 0 ? me.da - Math.PI : me.da; th = Math.atan2(Math.sin(th), Math.cos(th)); th = Math.max(-1.57, Math.min(1.57, th)); c.save(); c.translate(x, y - 30); c.rotate(th); if (F < 0) c.scale(-1, 1); c.drawImage(i, 608, 544, 304, 272, -38, -34, 76, 68); c.restore(); }
+          else cell(2, f, x, f === 3 ? me.y - 10 : y - 20, F < 0); return; }
         const y = me.y + Math.sin(t * 2.2) * 1.6, side = !me.sd || me.sd === 'r'; c.globalAlpha = 0.34; for (let q = 0; q < (mv ? 3 : 1); q++) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.3; c.beginPath(); c.ellipse(me.x - (mv && side ? F * q * 13 : 0), y + 1 + (mv && !side ? (me.sd === 'd' ? -1 : 1) * q * 9 : 0), 24 + ((t * 14 + q * 8) % 16), 6 + ((t * 4 + q * 2) % 4), 0, 0, 6.3); c.stroke(); } c.globalAlpha = 1;
         if (!mv) cell(1, this.talkT > 0 || t % 9 > 7.2 ? 2 + Math.floor(t * 4) % 2 : Math.floor(t * 1.8) % 2, me.x, y, false); else if (side) cell(0, Math.floor(t * 6) % 4, me.x, y, F < 0); else cell(me.sd === 'd' ? 3 : 4, Math.floor(t * 6) % 4, me.x, y, false); return; }
       sh(me.x, me.y, 15);
