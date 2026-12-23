@@ -337,8 +337,9 @@
     "title": "Navigation of a Mobile Robot",
     "animation": {
       "file": "art-navigation.webp",
-      "frames": 20,
-      "seconds": 3.2
+      "frames": 59,
+      "seconds": 7.67,
+      "still": "art-navigation-still.webp"
     },
     "section": "more",
     "section_title": "More builds",

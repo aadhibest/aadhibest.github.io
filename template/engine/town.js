@@ -399,20 +399,31 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     this.say({ winter: 'Whoa, slippery!', spring: 'Fresh, but good!', summer: 'The water is perfect!', autumn: 'These waves are great!' }[this.state.season], m, 2800);
   }
   leave(then, to) { const m = this.me, q = to ? this.close('by', to[0], to[1]) : this.close('by', m.x, m.y); this.splash(m.x, m.y); m.swim = false; if (q) { m.x = q[0]; m.y = q[1]; } m.path = []; m.mode = 'idle'; m.t = 0; m.d = 'd'; this.trail = [[this.bot.x, this.bot.y], [m.x, m.y]]; if (then) then(); }
+  // the pier and the little jetty, rails and posts included: the one solid thing he may climb onto from the water
+  deck(x, y) { return (x > 796 && x < 900 && y > 470 && y < 700) || (x > 1196 && x < 1266 && y > 556 && y < 680); }
   // the dry spot he is pushing towards, once the water ends that way (also for one half of a diagonal)
   landAhead(h, stuck) {
     const m = this.me;
     for (const d of h[0] && h[1] ? [[h[0], h[1]], [Math.sign(h[0]), 0], [0, Math.sign(h[1])]] : [[h[0], h[1]]]) {
       if (!stuck && this.isSea(m.x + d[0] * 10, m.y + d[1] * 10)) continue;
       // something solid on the way is never jumped over, and land is only land if it is really near
-      for (let q = 4; q <= 40; q += 4) { const x = m.x + d[0] * q, y = m.y + d[1] * q; if (this.hard(x, y)) break; if (this.raw('by', x, y)) return [x, y]; }
+      for (let q = 4; q <= 44; q += 4) { const x = m.x + d[0] * q, y = m.y + d[1] * q; if (this.raw('by', x, y)) return [x, y]; if (this.hard(x, y) && !this.deck(x, y)) break; }
     }
     return null;
   }
   ashore(x, y, then) { const l = this.close('by', x, y), q = this.close('sea', l[0], l[1]); let best = q; const m = this.me, c = this.close('by', m.x, m.y); if (Math.hypot(c[0] - x, c[1] - y) < Math.hypot(l[0] - m.x, l[1] - m.y)) best = this.close('sea', c[0], c[1]);
-    // not a nook he cannot get into
-    { this.wet = true; this.over = this.round(m); const p = this.route(m, best[0], best[1]), e = p[p.length - 1]; this.over = null; this.wet = false; if (!e || Math.hypot(e[0] - best[0], e[1] - best[1]) > 16) best = q; }
+    // not a nook he cannot get into: if neither spot can be swum to (behind a moored boat), the reachable water with dry land beside it that is closest
+    { const grid = this.round(m), near = (t) => { this.wet = true; this.over = grid; const p = this.route(m, t[0], t[1]); this.over = null; this.wet = false; const e = p[p.length - 1] || [m.x, m.y]; return Math.hypot(e[0] - t[0], e[1] - t[1]) < 16; };
+      if (!near(best)) best = near(q) ? q : this.beside(grid, l) || q; }
     this.go(best[0], best[1], () => { if (Math.hypot(m.x - best[0], m.y - best[1]) < 20) this.leave(then); }); }
+  // of all the water he can swim to from here, the spot with land right next to it that is nearest to l
+  beside(grid, l) {
+    const C = this.G.cell, m = this.me, q = [[Math.floor(m.x / C), Math.floor(m.y / C)]], seen = new Set([q[0].join()]); let best = null, bd = 1e9;
+    for (let h = 0; h < q.length; h++) { const [c, r] = q[h], x = c * C + C / 2, y = r * C + C / 2, d = Math.hypot(x - l[0], y - l[1]);
+      if (d < bd && [[1, 0], [-1, 0], [0, 1], [0, -1]].some((v) => [8, 16, 24, 32, 40].some((k) => this.raw('by', x + v[0] * k, y + v[1] * k)))) { bd = d; best = [x, y]; }
+      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const e = c + u, f = r + v; if (grid[f] && grid[f][e] === '.' && !seen.has(e + ',' + f)) { seen.add(e + ',' + f); q.push([e, f]); } } }
+    return best;
+  }
   // the sleigh crosses the town in one straight line, another one each time
   santaY() { return this.santa ? this.santa.y : 0; }
   // townspeople notice him, turn round and say something
