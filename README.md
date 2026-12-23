@@ -38,6 +38,17 @@ In game mode, move with the arrow keys or WASD, or click where you want to go. P
 
 Files are found by name. If you put a file with the same name in `personal/`, it is used instead of the one in `template/`.
 
+## Project animations
+
+Each project in `personal/projects.json` has an `animation`, in one of two forms. Frames are 640 x 400 px.
+
+| Form | Fields | Use it for |
+|---|---|---|
+| Strip | `file` (all frames side by side), `frames`, `seconds` | short loops |
+| Animated picture | `file` (animated WebP or GIF that loops), `still` (one frame, shown when reduced motion is on) | long loops; a phone only holds a few frames in memory |
+
+With [Pillow](https://pypi.org/project/pillow/), lossless WebP keeps pixel art sharp: `frames[0].save('art.webp', save_all=True, append_images=frames[1:], duration=120, loop=0, lossless=True, method=6)`.
+
 ## Sprite sheets of your character
 
 Transparent WebP or PNG (if you use PNG, rename the files in `template/world/town.json`).

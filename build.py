@@ -37,8 +37,12 @@ def dots(items):
     return '<ul class="dots">' + ''.join(f'<li>{"<strong>" + i[0] + ".</strong> " + i[1] if isinstance(i, list) else i}</li>' for i in items) + '</ul>\n'
 
 def film(p, up):
-    a = p['animation']
-    return f".d-{p['id']}{{background-image:url({path(a['file'], up)});background-size:{a['frames'] * 100}% 100%;animation:film {a['seconds']}s steps({a['frames']},jump-none) infinite}}"
+    a, sel = p['animation'], f".d-{p['id']}"
+    url = lambda f: ver(path(f), up)
+    if 'still' in a:   # an animated picture plays by itself; reduced motion gets the still one
+        return (f"{sel}{{background-image:url({url(a['file'])});background-size:100% 100%}}"
+                f"@media (prefers-reduced-motion:reduce){{{sel}{{background-image:url({url(a['still'])})}}}}")
+    return f"{sel}{{background-image:url({url(a['file'])});background-size:{a['frames'] * 100}% 100%;animation:film {a['seconds']}s steps({a['frames']},jump-none) infinite}}"
 
 def ver(path, up=''):
     # the address changes whenever the file does, so a browser never runs a saved older copy

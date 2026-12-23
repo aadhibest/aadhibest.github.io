@@ -196,7 +196,7 @@
       "cards": [
         {
           "project": "Inspection",
-          "title": "Visual inspection without training",
+          "title": "Multi-Agent Pipeline for Industrial Anomaly Detection",
           "subtitle": "Qwen3-VL, CLIP, SAM3, vLLM",
           "text": "AI agents that check factory parts after seeing only a few good ones."
         },
@@ -214,7 +214,7 @@
         },
         {
           "project": "Wheelchair",
-          "title": "Wheelchair that boards a train",
+          "title": "Autonomous Navigation and Entraining of a Wheelchair",
           "subtitle": "YOLOv4, CoppeliaSim",
           "text": "Finds the door, drives there and climbs in, in simulation."
         }
@@ -233,13 +233,13 @@
         },
         {
           "project": "Navigation",
-          "title": "Finding a way through the lab",
+          "title": "Navigation of a Mobile Robot",
           "subtitle": "ROS, MATLAB",
           "text": "Plans a route for a mobile robot."
         },
         {
           "project": "Exam",
-          "title": "Exam Proctor",
+          "title": "Online Exam Proctor",
           "subtitle": "YOLOv3, OpenCV",
           "text": "Notices a phone during an online exam."
         }

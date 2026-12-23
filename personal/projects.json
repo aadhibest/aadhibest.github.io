@@ -1,11 +1,12 @@
 [
   {
     "id": "Inspection",
-    "title": "Visual inspection without training",
+    "title": "Multi-Agent Pipeline for Industrial Anomaly Detection",
     "animation": {
       "file": "art-inspection.webp",
       "frames": 24,
-      "seconds": 4.2
+      "seconds": 4.2,
+      "still": "art-inspection-still.webp"
     },
     "section": "projects",
     "section_title": "Projects",
@@ -23,7 +24,7 @@
         "June to November 2026"
       ]
     ],
-    "intro": "In a factory, faulty parts are rare, so there are few images to train a model on. This system needs no training: vision-language agents look at a few images of good parts, decide what to check, and point out what is wrong.",
+    "intro": "This system needs no training. In a factory, faulty parts are rare, so there is little to train a model on. Instead, vision-language agents look at a few images of good parts, decide what to check, and point out what is wrong.",
     "what_i_did": [
       [
         "Agents",
@@ -139,7 +140,7 @@
   },
   {
     "id": "Wheelchair",
-    "title": "Wheelchair that boards a train",
+    "title": "Autonomous Navigation and Entraining of a Wheelchair",
     "animation": {
       "file": "art-wheelchair.webp",
       "frames": 24,
@@ -330,7 +331,7 @@
   },
   {
     "id": "Navigation",
-    "title": "Finding a way through the lab",
+    "title": "Navigation of a Mobile Robot",
     "animation": {
       "file": "art-navigation.webp",
       "frames": 20,
@@ -411,7 +412,7 @@
   },
   {
     "id": "Exam",
-    "title": "Exam Proctor",
+    "title": "Online Exam Proctor",
     "animation": {
       "file": "art-exam.webp",
       "frames": 24,
@@ -465,11 +466,12 @@
   },
   {
     "id": "Pepper",
-    "title": "Pepper checks your safety gear",
+    "title": "PPE Check using a Pepper Robot",
     "animation": {
       "file": "art-pepper.webp",
-      "frames": 16,
-      "seconds": 2.8
+      "frames": 58,
+      "seconds": 7.0,
+      "still": "art-pepper-still.webp"
     },
     "section": "hackathons",
     "section_title": "Hackathons",
@@ -550,11 +552,12 @@
   },
   {
     "id": "RootSight",
-    "title": "RootSight, a detective for online shops",
+    "title": "Autonomous Root-Cause Analysis Agent for E-Commerce",
     "animation": {
       "file": "art-rootsight.webp",
-      "frames": 20,
-      "seconds": 3.0
+      "frames": 25,
+      "seconds": 4.5,
+      "still": "art-rootsight-still.webp"
     },
     "section": "hackathons",
     "section_title": "Hackathons",
