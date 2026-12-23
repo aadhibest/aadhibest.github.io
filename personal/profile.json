@@ -227,7 +227,7 @@
       "cards": [
         {
           "project": "Slug",
-          "title": "Forecasting crystals",
+          "title": "Uncertainty-Aware Forecasting of Slug Flow Crystallization",
           "subtitle": "TensorFlow, NARX",
           "text": "Predicts how crystals grow in a tube."
         },

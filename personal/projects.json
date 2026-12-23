@@ -276,11 +276,12 @@
   },
   {
     "id": "Slug",
-    "title": "Forecasting crystals in a tube",
+    "title": "Uncertainty-Aware Forecasting of Slug Flow Crystallization",
     "animation": {
       "file": "art-slug.webp",
-      "frames": 20,
-      "seconds": 2.8
+      "frames": 44,
+      "seconds": 7.5,
+      "still": "art-slug-still.webp"
     },
     "section": "more",
     "section_title": "More builds",
