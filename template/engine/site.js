@@ -1,4 +1,14 @@
 /* Small page engine: fills the prepared HTML, keeps season and time in sync on all pages. No libraries. */
+// opening the site afresh, or reloading it, starts at the real season and time with game mode off
+(() => {
+  try { localStorage.removeItem('ak-choice'); } catch (e) {}
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if ((nav && nav.type === 'reload') || Date.now() - (+sessionStorage.getItem('ak-seen') || 0) > 60000) { sessionStorage.removeItem('ak-choice'); if (window.name.startsWith('ak:')) window.name = ''; }
+  } catch (e) {}
+  // noted on the way to another page, so the choice comes along
+  ['pagehide', 'click', 'auxclick', 'keydown'].forEach((n) => window.addEventListener(n, () => { try { sessionStorage.setItem('ak-seen', Date.now()); } catch (e) {} }, true));
+})();
 class Page {
   constructor() { this.state = this.pick(); }
   setState(o) { Object.assign(this.state, o); if (this.due) return; this.due = true; queueMicrotask(() => { this.due = false; this.draw(); if (this.componentDidUpdate) this.componentDidUpdate(); }); }
@@ -8,16 +18,16 @@ class Page {
     const season = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][mo], light = { winter: [8, 17], spring: [6, 20], summer: [5, 22], autumn: [7, 18] }[season];
     return { season, theme: h >= light[0] && h < light[1] ? 'day' : 'night' };
   }
-  // one season and one time for the whole website: a choice is kept for 12 hours and sent to every open page
+  // one season and one time for the whole website: a choice follows you from page to page and is sent to every open page
   pick() {
     const n = this.berlin(), c = this.saved(); return { season: c.season || n.season, theme: c.theme || n.theme, game: !!c.game };
   }
   saved() {
-    let c = window.__akChoice || null; [() => localStorage, () => sessionStorage, () => ({ getItem: () => (window.name.startsWith('ak:') ? window.name.slice(3) : null) })].forEach((f) => { try { const q = JSON.parse(f().getItem('ak-choice')); if (q && (!c || q.at > c.at)) c = q; } catch (e) {} });
+    let c = window.__akChoice || null; [() => sessionStorage, () => ({ getItem: () => (window.name.startsWith('ak:') ? window.name.slice(3) : null) })].forEach((f) => { try { const q = JSON.parse(f().getItem('ak-choice')); if (q && (!c || q.at > c.at)) c = q; } catch (e) {} });
     if (!c || Date.now() - c.at > 432e5) return {}; return { season: ['winter', 'spring', 'summer', 'autumn'].includes(c.season) ? c.season : null, theme: c.theme === 'day' || c.theme === 'night' ? c.theme : null, game: c.game === true, at: c.at };
   }
   choose(o) {
-    const c = { ...this.saved(), ...o, at: Date.now() }; window.__akChoice = c; let kept = false; [() => localStorage, () => sessionStorage].forEach((f) => { try { f().setItem('ak-choice', JSON.stringify(c)); kept = true; } catch (e) {} }); if (!kept) try { window.name = 'ak:' + JSON.stringify(c); } catch (e) {}
+    const c = { ...this.saved(), ...o, at: Date.now() }; window.__akChoice = c; let kept = false; [() => sessionStorage].forEach((f) => { try { f().setItem('ak-choice', JSON.stringify(c)); kept = true; } catch (e) {} }); if (!kept) try { window.name = 'ak:' + JSON.stringify(c); } catch (e) {}
     this.setState(o); try { window.dispatchEvent(new CustomEvent('ak-choice', { detail: c })); } catch (e) {} try { if (this.bc) this.bc.postMessage(c); } catch (e) {}
   }
   listen() {

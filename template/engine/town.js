@@ -386,6 +386,15 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     this.say({ winter: 'Whoa, slippery!', spring: 'Fresh, but good!', summer: 'The water is perfect!', autumn: 'These waves are great!' }[this.state.season], m, 2800);
   }
   leave(then, to) { const m = this.me, q = to ? this.close('by', to[0], to[1]) : this.close('by', m.x, m.y); this.splash(m.x, m.y); m.swim = false; if (q) { m.x = q[0]; m.y = q[1]; } m.path = []; m.mode = 'idle'; m.t = 0; m.d = 'd'; this.trail = [[this.bot.x, this.bot.y], [m.x, m.y]]; if (then) then(); }
+  // the dry spot he is pushing towards, once the water ends that way (also for one half of a diagonal)
+  landAhead(h) {
+    const m = this.me, G = this.G, C = G.cell, dry = (x, y) => { const g = G.by[this.state.season][Math.floor(y / C)]; return !!g && g[Math.floor(x / C)] === '.'; };
+    for (const d of h[0] && h[1] ? [[h[0], h[1]], [Math.sign(h[0]), 0], [0, Math.sign(h[1])]] : [[h[0], h[1]]]) {
+      if (this.isSea(m.x + d[0] * 10, m.y + d[1] * 10)) continue;
+      for (let q = 8; q <= 86; q += 6) if (dry(m.x + d[0] * q, m.y + d[1] * q)) return [m.x + d[0] * q, m.y + d[1] * q];
+    }
+    return null;
+  }
   ashore(x, y, then) { const l = this.close('by', x, y), q = this.close('sea', l[0], l[1]); let best = q; const m = this.me, c = this.close('by', m.x, m.y); if (Math.hypot(c[0] - x, c[1] - y) < Math.hypot(l[0] - m.x, l[1] - m.y)) best = this.close('sea', c[0], c[1]); this.go(best[0], best[1], () => this.leave(then)); }
   // the sleigh crosses the town in one straight line, another one each time
   santaY() { return this.santa ? this.santa.y : 0; }
@@ -532,6 +541,8 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     if (this.held && this.asking) { const h = this.held, q = 6; if ((h[2][1] || this.tt - this.tapT > 0.24) && this.free(m.x + h[0] * q, m.y + h[1] * q)) this.hush(); }
     if (this.held && !this.asking && !(m.mode === 'emote' && m.em === 'five')) {
       const v = (m.swim ? (s === 'winter' ? 135 : 74) : 105) * dt, h = this.held, nx = m.x + h[0] * v, ny = m.y + h[1] * v; m.mode = 'keys'; m.path = []; m.then = null; m.d = h[2][0] ? (h[2][0] > 0 ? 'r' : 'l') : h[2][1] > 0 ? 'd' : 'u'; if (m.swim && h[0]) m.face = h[0] < 0 ? -1 : 1; const x0 = m.x, y0 = m.y;
+      // swimming or skating: an arrow that runs into the shore takes him out of the water
+      if (m.swim) { const out = this.landAhead(h); if (out) { this.leave(null, out); return; } }
       this.wet = !!m.swim; if (this.free(nx, m.y)) m.x = nx; if (this.free(m.x, ny)) m.y = ny; let stuck = m.x === x0 && m.y === y0; this.wet = false; m.walk += v;
       // walking into a door
       if (!m.swim && h[1] < -0.5 && (stuck || m.y === y0)) { const d = this.atDoor(); if (d && d !== this.doorNo) { this.askDoor(d); return; } }
@@ -709,7 +720,9 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const Z = 1, row = this.HR, fr = (sheet, r, f, w, h, x, y, cx, base, z) => { const q = z || Z, S4 = /^npc_/.test(sheet) ? 2 : 4, put = (i) => { if (i) c.drawImage(i, f * w * S4, r * h * S4, w * S4, h * S4, x - cx * q, y - base * q, w * q, h * q); }; put(this.sp(sheet)); if (night) { const v = lit(x, y); if (v > 0.03) { c.globalAlpha = v * 0.85; put(this.sp(sheet, true)); c.globalAlpha = 1; } } };
     const sun = ((this.cp === undefined ? 0.5 : this.cp) - 0.5) * 2, sh = (x, y, w) => { c.globalAlpha = night ? 0.2 : 0.27; oval('#141432', x + w * 0.75 * sun, y - 1 - Math.abs(sun) * w * 0.10, w * (0.92 + 0.42 * Math.abs(sun)), w * 0.34, -0.22 * sun); c.globalAlpha = 1; };
     const me = this.me, b = this.bot, five = me.mode === 'emote' && me.em === 'five', D = { d: 'down', u: 'up', r: 'right', l: 'left' }[me.d], L = [];
-    (I['props_' + K] || []).forEach((q) => { const p = q.p; if (see(p.x, p.y, p.w, p.h)) L.push([p.foot, () => c.drawImage(q.c, p.x, p.y, p.w, p.h)]); });
+    (I['props_' + K] || []).forEach((q) => { const p = q.p; if (!see(p.x, p.y, p.w, p.h)) return; if (p.name.indexOf('umb_')) { L.push([p.foot, () => c.drawImage(q.c, p.x, p.y, p.w, p.h)]); return; }
+      // an umbrella is two pieces: the top covers whoever stands under it, the pole and towel stay on the ground
+      const top = Math.max(0, Math.min(p.h, p.foot - 12 - p.y)), Z = q.c.height / p.h; L.push([p.foot + 26, () => c.drawImage(q.c, 0, 0, q.c.width, top * Z, p.x, p.y, p.w, top)]); L.push([p.foot, () => c.drawImage(q.c, 0, top * Z, q.c.width, q.c.height - top * Z, p.x, p.y + top, p.w, p.h - top)]); });
     if (W.fountain && see(W.fountain[0] - 50, W.fountain[1] - 70, 100, 110)) L.push([W.fountain[1] + 18.5, () => {
       const X = W.fountain[0], Y = W.fountain[1], T = this.tt, a0 = night ? '#cfe0ff' : '#ffffff', b0 = night ? '#8fb4ff' : '#c9f1ff', slow = 1; c.lineCap = 'round';
       // in winter it is frozen solid: ice on both basins, the falling water caught as icicles
