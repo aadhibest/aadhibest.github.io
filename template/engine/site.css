@@ -128,6 +128,7 @@ main>section:first-child{user-select:none;-webkit-user-select:none}
 }
 @media (max-width:420px){.site .nav .sl,.site .nav .tl{display:none}.site .nav .ava{width:40px!important;height:40px!important}}
 @media (min-width:761px) and (max-width:980px){.site .nav .btn.game{font-size:17px;gap:8px;padding:4px 10px}.site .nav .wide,.site .nav .st{display:none}}
+.dio:not([data-seen]){background-image:none!important}
 
 body{margin:0;background:#161a3f}
 .ava{background-image:url(../../personal/character/head_spring.webp);background-size:100% 100%}

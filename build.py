@@ -172,7 +172,7 @@ def project(p):
 def home():
     ink = '#1c2a55'
     edge = lambda r: ','.join(f'{a}px {b}px 0 {ink}' for a in (-r, 0, r) for b in (-r, 0, r) if a or b)
-    labels = [('about', 'About me')] + [(s['id'], s['title']) for s in ME['home_sections']] + [('research', 'Research'), ('resume', 'Resume'), ('contact', 'Contact')]
+    labels = [('about', 'About me')] + [(s['id'], s['title']) for s in ME['home_sections']] + [('research', 'Research'), ('resume', 'Experience &amp; Education'), ('contact', 'Contact')]
     labs = ''.join(f'<a class="lab" ref="{{{{ tag_{k} }}}}" href="#{k}" onClick="{{{{ go_{k} }}}}">{n}</a>' for k, n in labels if k in TOWN['world']['buildings'])
     menu = ''.join(f'<a href="#{h}" class="pf rim lift col" style="gap: 6px; padding: 22px 24px; color: var(--ink); text-decoration: none"><span class="px-t" style="font-size: 20px; color: var(--link)">{i + 1:02d}</span><h3>{t}</h3><p class="soft" style="font-size: 17px">{d}</p></a>\n' for i, (t, d, h) in enumerate(ME['menu']))
     card = lambda c: f'<a href="projects/{c["project"]}.html" class="pf cap lift col" style="color: var(--ink); text-decoration: none"><div style="overflow: hidden"><div class="dio d-{c["project"]}" aria-hidden="true"></div></div><div class="col" style="border-top: 4px solid var(--ink); padding: 22px 24px 24px; gap: 10px; flex: 1"><h3>{c["title"]}</h3><p style="font-size: 16px; color: var(--link)">{c["subtitle"]}</p><p class="soft" style="padding-bottom: 10px">{c["text"]}</p><span class="go">View project</span></div></a>\n'
@@ -186,7 +186,7 @@ def home():
     data = dict(TOWN, assets=assets(TOWN['assets']), name=ME['first_name'], badges=ME['badges'])
     rules = '\n'.join(film(p, '') for p in PROJECTS)
     titles = {s['id']: s['title'] for s in ME['home_sections']}
-    bar = [('top', 'Home', 'Top'), ('about', 'About me', 'About'), ('skills', 'Skills', 'Skills'), ('resume', 'Resume', 'Resume')] + [(s['id'], s['title'], s['id'].capitalize()) for s in ME['home_sections']] + [('research', 'Research', 'Research'), ('contact', 'Contact', 'Contact')]
+    bar = [('top', 'Home', 'Top'), ('about', 'About me', 'About'), ('skills', 'Skills', 'Skills'), ('resume', 'Experience &amp; Education', 'Experience')] + [(s['id'], s['title'], s['id'].capitalize()) for s in ME['home_sections']] + [('research', 'Research', 'Research'), ('contact', 'Contact', 'Contact')]
     side = '<nav class="side pf rim" aria-label="Sections">' + ''.join(f'<a href="#{i}" data-to="{i}" onClick="{{{{ go{g} }}}}">{n}</a>' for i, n, g in bar) + '</nav>\n'
     write('index.html', head(ME['page_title'], ME['page_description'], '', rules, True) + nav(True, '') + side + f'''<button type="button" class="btn gold back" onClick="{{{{ back }}}}">&#9664; Back to town</button>
 <main>
@@ -228,7 +228,7 @@ def home():
 </div></div>
 </div></div></section>
 
-<section id="resume" class="wrap sec col" style="gap: 32px"><h2>Resume</h2><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 36px; align-items: start">
+<section id="resume" class="wrap sec col" style="gap: 32px"><h2>Experience &amp; Education</h2><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 36px; align-items: start">
 {panel(0, 'Work experience', ME['work'])}{panel(1, 'Education', ME['education'])}</div></section>
 
 {sections}<section id="research" class="wrap sec col" style="gap: 36px"><h2>Research</h2><div class="grid2">

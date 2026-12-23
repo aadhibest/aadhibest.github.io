@@ -1,15 +1,18 @@
-# pixel-game-portfolio
+# aadhibest.github.io
 
 A portfolio that is also a small pixel town. It opens as an ordinary page with a side bar. Switch on **Game mode** and the town fills the window: you walk around with your own character, a robot follows you, and every building leads to a section.
 
-**Live:** https://aadhibest.github.io/pixel-game-portfolio
+**Live:** https://aadhibest.github.io
 
 - Four seasons and day or night, by Berlin time or by button, the same on all pages
-- Sun and moon move across the bay, shadows and reflections follow
-- People and animals with their own places, swimming, diving, ice skating on the frozen sea in winter, surfing, dolphins, Santa's sleigh on winter nights in December
+- Sun and moon move across the bay, shadows and reflections follow, and the lighthouse beam turns at night
+- The ordinary page has the town behind it too, in the same season and time
+- Autumn covers the ground in leaves, with heaps that scatter when you run through them
+- On autumn nights there are jack-o'-lanterns, skeletons, a shy ghost and a black cat
+- People and animals with their own places, swimming and diving, ice skating on the frozen sea in winter, surfing, dolphins, Santa's sleigh on winter nights in December
 - Plain HTML, CSS and JavaScript. No framework, no tracking, no external requests
 
-In game mode, move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. Walk into a door (or tap its sign) and choose Yes to go inside; Back to town or Escape brings you out again. At the water, choose with left and right and confirm with Enter, or just walk away. On phones and tablets there is a touch pad for walking and a Talk button; Whole town shows the map.
+In game mode, move with the arrow keys or WASD, or click where you want to go. Press Enter or Space to talk to whoever is next to you. Walk into a door (or tap its sign) and choose Yes to go inside; Back to town or Escape brings you out again. At the water, choose with left and right and confirm with Enter, or just walk away. Say yes and you can swim anywhere on the open sea, or skate on it in winter. On phones and tablets there is a touch pad for walking and a Talk button; Whole town shows the map.
 
 ## Make your own
 
@@ -22,13 +25,13 @@ In game mode, move with the arrow keys or WASD, or click where you want to go. P
 
 | Folder | What is in it | Change it? |
 |---|---|---|
-| `personal/profile.json` | Name, intro, about, languages, skill badges, work, education, papers, links | yes |
+| `personal/profile.json` | Name, intro, about, languages, skill badges, work and education (the Experience & Education section), papers, links | yes |
 | `personal/projects.json` | All project pages | yes |
 | `personal/character/` | Walking, swimming and head sprites, robot | yes |
 | `personal/photos/` | Waving figure on the front of the About me card | yes |
 | `personal/projects/` | Project animations, pictures and videos | yes |
 | `template/engine/` | Town, page engine, styles | only if you want to |
-| `template/sprites/` | People, animals, Christmas, icons | works for everybody |
+| `template/sprites/` | People, animals, Christmas, Halloween, icons | works for everybody |
 | `template/world/` | Town pictures for every season and time, walking map | works for everybody |
 | `template/fonts/` | Pixelify Sans, Jersey 15, Figtree (SIL Open Font License) | works for everybody |
 | `index.html`, `projects/` | Written by `build.py` | no, they get overwritten |
@@ -82,6 +85,10 @@ Flat bright magenta background (#FF00FF). No grid lines, no text, no shadows, no
 ```
 
 Then remove the magenta and scale the figures into the cells.
+
+## Halloween sheet
+
+`template/sprites/halloween/spooky`: the autumn night sheet, 4 columns, 7 rows, cells of 112 x 104 px. Rows: jack-o'-lanterns, skeleton standing, skeleton waving, skeleton sitting, ghost, black cat, skeleton hand coming out of the leaves.
 
 ## License
 

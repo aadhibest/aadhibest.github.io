@@ -6,7 +6,7 @@ class Town extends Page {
     this.stageRef = R('stage'); this.hoRef = R('ho'); this.cvRef = R('cv'); this.textRef = R('text'); this.bubRef = R('bub'); this.botRef = R('botBtn'); this.endRef = R('endEl'); this.askRef = R('ask'); this.padRef = R('pad'); this.farRef = R('farBtn');
     this.W = TOWN.world; this.G = TOWN.walk; this.A = TOWN.assets; this.unpack(); this.HR = TOWN.poses; this.tiny = TOWN.previews;
     let mon = new Date().getMonth(); try { mon = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', month: 'numeric' }).format(new Date()) - 1; } catch (e) {} this.xmas = mon === 11 && !!this.A.map.xmas_day;
-    if (this.xmas) { [this.G.by, this.G.sea, this.W.cuts, this.W.glow, this.A.cut, this.A.sea, this.A.am, this.A.noon].forEach((o) => { if (o && o.xmas) o.winter = o.xmas; else if (o === this.A.am || o === this.A.noon) delete o.winter; }); ['day', 'night'].forEach((t) => { this.A.map['winter_' + t] = this.A.map['xmas_' + t]; this.tiny['winter_' + t] = this.tiny['xmas_' + t] || this.tiny['winter_' + t]; }); }
+    if (this.xmas) { [this.G.by, this.G.sea, this.W.cuts, this.W.glow, this.W.bay, this.A.cut, this.A.sea, this.A.am, this.A.noon].forEach((o) => { if (o && o.xmas) o.winter = o.xmas; else if (o === this.A.am || o === this.A.noon) delete o.winter; }); ['day', 'night'].forEach((t) => { this.A.map['winter_' + t] = this.A.map['xmas_' + t]; this.tiny['winter_' + t] = this.tiny['xmas_' + t] || this.tiny['winter_' + t]; }); }
     this.lab = {}; this.tagRefs = {}; Object.keys(this.W.buildings).forEach((k) => { this.tagRefs[k] = (el) => { this.lab[k] = el; }; });
     this.img = {}; this.s = 1; this.cam = 0; this.tt = 0; this.extra = 0;
     const p = this.W.square;
@@ -47,12 +47,14 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
     // a link such as Main#projects lands on that section of the ordinary page
     const h = (window.location.hash || '').slice(1); if (h && !this.state.game) this.later = setTimeout(() => this.jump(h), 400);
     let last = 0, acc = 0;
-    const loop = (t) => { this.raf = requestAnimationFrame(loop); const dt = last ? Math.min(0.08, (t - last) / 1000) : 0; last = t; acc += dt; if (acc < 0.03) return; const q = acc; acc = 0; if (!this.playing() || !this.ready) return; this.turn(); if (this.veil) { this.held = null; this.keys = []; this.bot.t = 0; } else if (this.mq && this.mq.matches && !this.held && this.me.mode !== 'keys') return; this.step(q); if (this.live) { this.sky(q); this.light(); } this.frame(q); };
+    // no frames are asked for on the ordinary page or inside a room; componentDidUpdate wakes the loop again
+    const loop = (t) => { if (!this.playing()) { this.raf = 0; last = 0; return; } this.raf = requestAnimationFrame(loop); const dt = last ? Math.min(0.08, (t - last) / 1000) : 0; last = t; acc += dt; if (acc < 0.03) return; const q = acc; acc = 0; if (!this.ready) return; this.turn(); if (this.veil) { this.held = null; this.keys = []; this.bot.t = 0; } else if (this.mq && this.mq.matches && !this.held && this.me.mode !== 'keys') return; this.step(q); if (this.live) { this.sky(q); this.light(); } this.frame(q); };
+    this.wake = () => { if (!this.raf) this.raf = requestAnimationFrame(loop); };
     this.onMq = () => { cancelAnimationFrame(this.raf); if (this.mq.matches && this.ready) this.frame(0); this.raf = requestAnimationFrame(loop); };
     if (this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
     this.onMq();
   }
-  componentDidUpdate() { this.mode(); this.layout(); this.turn(); }
+  componentDidUpdate() { this.mode(); this.layout(); this.turn(); if (this.wake) this.wake(); }
   // the town only runs while game mode is on and nobody is inside a building
   playing() { return !!this.state.game && !this.state.room; }
   // the picture of the town follows the season and time that are switched on, whoever switched them
@@ -70,7 +72,24 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   still() {
     const k = this.key(), url = this.A.map[k], tiny = this.tiny[k], st = this.stage; this.hush(); this.quiet(); this.keys = []; this.held = null;
     if (tiny && !this.img['map_' + k]) st.style.backgroundImage = 'url(' + tiny + ')';
-    this.pic(url, 'map_' + k).then(() => { this.pic(this.A.hero[this.state.season], 'hero_' + this.state.season); this.pic(this.A.robot[this.state.season], 'robot_' + this.state.season); if (this.key() !== k || this.state.game) return; st.style.backgroundImage = 'url("' + url + '")'; this.drawEnd(k); });
+    this.pic(url, 'map_' + k).then(() => { const net = navigator.connection; if (!(net && (net.saveData || /2g/.test(net.effectiveType)))) { this.pic(this.A.hero[this.state.season], 'hero_' + this.state.season); this.pic(this.A.robot[this.state.season], 'robot_' + this.state.season); } if (this.key() !== k || this.state.game) return; st.style.backgroundImage = 'url("' + url + '")'; this.drawEnd(k); if (k === 'autumn_night') this.stillSpook(k, url); });
+  }
+  // the quiet picture gets the same pumpkins, skeletons, cat and ghost as the game, in the same spots
+  stillSpook(k, url) {
+    const show = () => { if (this.key() === k && !this.state.game && this.stillArt) this.stage.style.backgroundImage = 'url("' + this.stillArt + '")'; };
+    if (this.stillArt) { show(); return; }
+    this.pic(this.A.spooky, 'spooky').then(() => {
+      const m = this.img['map_' + k]; if (this.stillArt) { show(); return; } if (this.stillBusy || !m || this.key() !== k || this.state.game) return;
+      this.unhaunt(); this.spook = null; const q = this.haunt(), a = this.spookArt(); if (!a) return;
+      const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0); g.scale(m.width / 1440, m.width / 1440); g.imageSmoothingEnabled = false;
+      const put = (o, col, row, light) => { g.fillStyle = 'rgba(12,8,34,0.38)'; g.beginPath(); g.ellipse(o.x, o.y - 1, 13, 4, 0, 0, 6.3); g.fill(); this.spr(g, a, col, row, o.x, o.y, light); };
+      q.lamps.forEach((o, i) => { put(o, i % 4, 0, 0.6); g.drawImage(a.face, (i % 4) * 112, 0, 112, 104, o.x - 28, o.y - 50, 56, 52); });
+      q.bones.forEach((o, i) => put(o, i === 1 ? 3 : 1, i === 1 ? 3 : 2, 0.4)); if (q.cat) put(q.cat, 0, 5, 0.3); if (q.hand) put(q.hand, 2, 6, 0.35);
+      g.globalAlpha = 0.72; this.spr(g, a, 0, 4, 250, 420, 0.25);
+      // the working sheets and the big canvas are not needed once the picture is made
+      this.spk = null; a.dim.width = a.face.width = 0; this.stillBusy = true;
+      try { c.toBlob((b) => { this.stillBusy = false; c.width = c.height = 0; if (b) { this.stillArt = URL.createObjectURL(b); show(); } }, 'image/webp', 0.86); } catch (e) { this.stillBusy = false; }
+    });
   }
   // switching between the game, a room and the ordinary page
   mode() {
@@ -120,7 +139,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
         const L = [['hero_' + s, 64, 70, this.HR.idle_down[0], 32, 66, { winter: 8, spring: 13, summer: 13, autumn: 11 }[s]], ['robot_' + s, R.w, R.h, R.d, R.w / 2, R.h - 2, s === 'winter' ? 5 : 9]];
         // where the feet, the head and the middle of the body are inside a waving frame
         const F = [[0.62, 0.995, 0.007], [0.571, 0.928, 0.009]];
-        const small = L.map((q, k) => { const [name, w, h, row, fx, fy, hy] = q, r = at0[k], K = 0.66 * r.height * (F[k][1] - F[k][2]) / (fy - hy), ay = k ? (fy + hy) / 2 : fy, by = k ? (F[k][1] + F[k][2]) / 2 : F[k][1], c = make(w * 4, h * 4); c.getContext('2d').drawImage(this.sp(name), 0, row * h * 4, w * 4, h * 4, 0, 0, w * 4, h * 4);
+        const small = L.map((q, k) => { const [name, w, h, row, fx, fy, hy] = q, r = at0[k], K = 0.66 * r.height * (F[k][1] - F[k][2]) / (fy - hy), ay = k ? (fy + hy) / 2 : fy, by = k ? (F[k][1] + F[k][2]) / 2 : F[k][1], c = make(w * 4, h * 4); c.getContext('2d').drawImage(this.sp(name), 0, row * h * 2, w * 2, h * 2, 0, 0, w * 4, h * 4);
           const a = actor(c, w * K, h * K, r.left + F[k][0] * r.width - fx * K, r.top + by * r.height - ay * K, 1, false); big[k].d.remove(); return { ...a, K, fx, fy }; });
         if (this.me && !this.me.swim) this.me.d = 'd'; if (this.bot) this.bot.d = 'd';
         enter(); const t0 = Date.now(), go = () => {
@@ -145,7 +164,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   // ---- doors: walking into one asks whether to go in
   door(k) { const b = this.W.buildings[k], s = this.state.season, c = this.doorAt || (this.doorAt = {}); if (!c[s + k]) { const wet = this.wet; this.wet = false; c[s + k] = this.close('by', b.door[0], b.door[1]); this.wet = wet; } return c[s + k]; }
   atDoor() { const m = this.me; return Object.keys(this.W.buildings).find((k) => { const q = this.door(k); return Math.abs(m.x - q[0]) < 20 && m.y - q[1] < 13 && q[1] - m.y < 9; }) || null; }
-  place(k) { return { about: 'About me', projects: 'Projects', more: 'More builds', hackathons: 'Hackathons', research: 'Research', resume: 'Resume', contact: 'Contact' }[k] || k; }
+  place(k) { return { about: 'About me', projects: 'Projects', more: 'More builds', hackathons: 'Hackathons', research: 'Research', resume: 'Experience & Education', contact: 'Contact' }[k] || k; }
   askDoor(k) {
     const m = this.me; m.path = []; m.then = null; m.mode = 'idle'; m.t = 0; m.d = 'u'; this.doorNo = k; this.asking = 'door'; this.doorK = k; this.tapT = this.tt; this.say('', m, 1); this.talkT = 0;
     if (this.ask) { this.ask.style.visibility = 'visible'; this.ask.querySelector('p').textContent = 'Go to ' + this.place(k) + '?'; this.mark(0); } this.tags();
@@ -170,6 +189,8 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   }
   wire() {
     this.onScroll = () => this.spy(); window.addEventListener('scroll', this.onScroll, { passive: true });
+    // project pictures are fetched only when their card is about to scroll into view
+    { const L = document.querySelectorAll('.dio'), show = (e) => e.setAttribute('data-seen', ''); if (window.IntersectionObserver) { this.eye = new IntersectionObserver((q) => q.forEach((o) => { if (o.isIntersecting) { show(o.target); this.eye.unobserve(o.target); } }), { rootMargin: '300px' }); L.forEach((e) => this.eye.observe(e)); } else L.forEach(show); }
     this.onPop = () => { if (this.state.room) this.leaveRoom(true); }; window.addEventListener('popstate', this.onPop);
     this.onShow = (e) => { if (e.persisted && this.state.room) this.leaveRoom(); }; window.addEventListener('pageshow', this.onShow);
     // the arrow keys work straight away, without clicking on the town first
@@ -187,7 +208,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
   // everybody else joins as soon as their pictures are there
   rest(s) { const A = this.A, L = [[A.npc[s], 'npc_' + s], [A.act[s], 'act_' + s], [A.pets, 'pets'], [A.birds, 'birds'], [A.wild, 'wild'], [A.swim[s], 'swim_' + s]]; if (s === 'summer') L.push([A.beach, 'beach']); if (this.xmas && s === 'winter') L.push([A.santa_fly, 'santa_fly'], [A.santa_vert, 'santa_vert'], [A.gifts, 'gifts']); return Promise.all(L.map((q) => this.pic(q[0], q[1]))); }
   // fetch the other pictures quietly, so that a switch is instant
-  ahead() { const A = this.A, s = this.state.season, o = ['winter', 'spring', 'summer', 'autumn'], x = o[(o.indexOf(s) + 1) % 4], t = this.state.theme, u = t === 'day' ? 'night' : 'day'; return [[s, u], [x, t]].reduce((p, q) => p.then(() => Promise.all([this.pic(A.map[q[0] + '_' + q[1]], 'map_' + q[0] + '_' + q[1]), this.pic(A.cut[q[0]], 'cut_' + q[0]), this.pic(A.sea[q[0]], 'sea_' + q[0])])), Promise.resolve()); }
+  ahead() { return Promise.resolve(); }
   componentWillUnmount() { this.unlisten(); this.unwire(); cancelAnimationFrame(this.raf); clearTimeout(this.later); clearTimeout(this.lazy); clearTimeout(this.bt); clearTimeout(this.hello); clearTimeout(this.pre); clearInterval(this.ty); if (this.ro) this.ro.disconnect(); if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq); }
   key() { return this.state.season + '_' + this.state.theme; }
   pic(url, name) { return this.img['#' + name] || (this.img['#' + name] = new Promise((ok) => { const i = new Image(); i.onload = () => { this.img[name] = i; ok(); }; i.onerror = ok; i.src = url; })); }
@@ -196,7 +217,7 @@ this.pets = [0, 2, 3].map((i) => { const q = spots[(i * 2 + 1) % spots.length]; 
 return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + s), this.pic(A.hero[s], 'hero_' + s), this.pic(A.robot[s], 'robot_' + s), this.pic(A.sea[s], 'sea_' + s)]).then(() => {
       if (n !== this.key() || !this.state.game) return;
       if (this.live && this.live !== n && !(this.mq && this.mq.matches)) { const o = document.createElement('canvas'); o.width = this.cv.width; o.height = this.cv.height; o.getContext('2d').drawImage(this.cv, 0, 0); this.old = o; this.fx = 0; }
-      this.live = n; this.settle(); this.sw = 0; this.lit0 = null; this.sky(0); this.light(); this.drawEnd(n); this.rest(s); clearTimeout(this.pre); this.pre = setTimeout(() => this.ahead(), 2600);
+      this.live = n; this.forget(n); this.settle(); this.sw = 0; this.lit0 = null; this.sky(0); this.light(); this.drawEnd(n); this.rest(s); clearTimeout(this.pre); this.pre = setTimeout(() => this.ahead(), 2600);
     });
   }
   // another season, other ground: if he is now inside something, or in the ice, he steps to the nearest open spot
@@ -204,7 +225,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     if (this.asking === 'swim' && this.ask) this.ask.querySelector('p').textContent = this.swimText();
     if (row && row[Math.floor(m.x / C)] === '.') return; const q = this.close(kind, m.x, m.y); if (!q) return; if (this.asking) this.hush(); m.x = q[0]; m.y = q[1]; m.path = []; m.then = null; m.mode = 'idle'; this.bot.x = m.x + 34; this.bot.y = m.y + 2; this.trail = []; }
   // everything he can walk behind: the same pixels as the map, cut out with a mask
-  cuts(n, s) { const own = this.live === n && this.base, m = own ? this.base : this.img['map_' + n], a = this.img['cut_' + s], o = this.img['props_' + n]; if (!m || !a || (o && !own)) return; const L = this.W.cuts ? this.W.cuts[s] || this.W.props : this.W.props, B = own ? 2 : 1; this.img['props_' + n] = L.map((p, i) => { const old = o && o[i] && o[i].c, c = old || document.createElement('canvas'); if (!old) { c.width = p.w * 2; c.height = p.h * 2; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.drawImage(a, p.ax, p.ay, p.w, p.h, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(m, p.x * B, p.y * B, p.w * B, p.h * B, 0, 0, c.width, c.height); return { p, c }; }); }
+  cuts(n, s) { const own = this.live === n && this.base, m = own ? this.base : this.img['map_' + n], a = this.img['cut_' + s], o = this.img['props_' + n]; if (!m || !a || (o && !own)) return; const L = this.W.cuts ? this.W.cuts[s] || this.W.props : this.W.props, B = own ? this.bs() : 1, Z = this.bs(); this.img['props_' + n] = L.map((p, i) => { const old = o && o[i] && o[i].c, c = old || document.createElement('canvas'); if (!old) { c.width = p.w * Z; c.height = p.h * Z; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.drawImage(a, p.ax, p.ay, p.w, p.h, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(m, p.x * B, p.y * B, p.w * B, p.h * B, 0, 0, c.width, c.height); return { p, c }; }); }
   drawEnd(k) { k = k || this.live; const e = this.endEl, m = this.img['map_' + k]; if (!e || !m) return; const c = e.getContext('2d'); c.fillStyle = this.W.skyTop[k]; c.fillRect(0, 0, 1440, 420); c.drawImage(m, 0, 0, 1440, 190, 0, 230, 1440, 190); }
   // sun and moon rise on the right and set on the left, by Berlin's clock; p goes from 0 to 1
   clockP() {
@@ -216,19 +237,23 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   light() {
     const K = this.live, m = this.img['map_' + K]; if (!m) return; const s = K.split('_')[0], night = K.endsWith('night'), key = K + (night ? '' : (this.img['am_' + s] ? 1 : 0) + (this.img['noon_' + s] ? 2 : 0)), p = this.cp === undefined ? 0.5 : this.cp; if (!night) [['am', p < 0.42], ['noon', p > 0.26 && p < 0.74]].forEach((q) => q[1] && this.A[q[0]][s] && this.pic(this.A[q[0]][s], q[0] + '_' + s));
     if (this.lit0 && this.lit0[0] === key && Math.abs(this.lit0[1] - p) < 0.006) return; this.lit0 = [key, p];
-    const c = (this.base = this.base || Object.assign(document.createElement('canvas'), { width: 2880, height: this.W.size[1] * 2 })), g = c.getContext('2d'), H = this.W.size[1]; g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    const c = (this.base = this.base || Object.assign(document.createElement('canvas'), { width: 1440 * this.bs(), height: this.W.size[1] * this.bs() })), g = c.getContext('2d'), H = this.W.size[1]; g.setTransform(this.bs(), 0, 0, this.bs(), 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     if (night) g.drawImage(m, 0, 0, 1440, H); else { const A = this.img['am_' + s] || m, N = this.img['noon_' + s] || m, st = (a, b) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); }, q = p < 0.5 ? [A, N, st(0.26, 0.42)] : [N, m, st(0.58, 0.74)]; g.drawImage(q[0], 0, 0, 1440, H); if (q[2] > 0) { g.globalAlpha = q[2]; g.drawImage(q[1], 0, 0, 1440, H); g.globalAlpha = 1; } }
     // light comes from the side where the sun or the moon stands
     const x = 1440 * (1 - p), low = Math.max(0, 1 - Math.min(p, 1 - p) / 0.3), G = (r, a, b) => { const q = g.createRadialGradient(x, 120, 0, x, 120, r); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, 1440, H); };
-    if (night) { g.globalCompositeOperation = 'screen'; G(820, 'rgba(96,118,210,0.22)', 'rgba(40,50,120,0)'); }
+    if (night) { g.globalCompositeOperation = 'screen'; G(820, 'rgba(96,118,210,0.13)', 'rgba(40,50,120,0)'); }
     else { if (low > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.55 * low; g.fillStyle = p < 0.5 ? '#ffdcae' : '#ffc08a'; g.fillRect(0, 0, 1440, H); g.globalAlpha = 1; } g.globalCompositeOperation = 'soft-light'; G(1050, low > 0.2 ? 'rgba(255,214,130,' + (0.35 + low * 0.35) + ')' : 'rgba(255,246,214,0.42)', 'rgba(255,240,200,0)'); }
     g.globalCompositeOperation = 'source-over'; this.cuts(K, s);
   }
   // sprites: enlarged without blur, then tinted for the night
+  bs() { return this.BS || (this.BS = Math.min(window.innerWidth, window.innerHeight) < 760 || (navigator.deviceMemory || 8) <= 4 ? 1 : 2); }
+  forget(n) { this.hulls = null; const [s, t] = n.split('_'), day = t !== 'night', own = { map: n, props: n, am: day && s, noon: day && s, cut: s, sea: s, hero: s, robot: s, swim: s, npc: s, act: s }, drop = (v) => [].concat(v).forEach((q) => { const c = q && (q.c || q); if (c && c.getContext) c.width = c.height = 0; });
+    Object.keys(this.img).forEach((k) => { const q = /^#?(map|props|am|noon|cut|sea|hero|robot|swim|npc|act|wild|pets|birds|santa_fly|santa_vert|gifts|beach)(?:_([a-z_]+))?([*+])?$/.exec(k); if (!q) return; const stale = q[1] in own && q[2] !== own[q[1]], other = q[3] && q[3] !== (day ? '+' : '*'); if (stale || other) { drop(this.img[k]); delete this.img[k]; } }); }
   sp(n, warm) {
-    const i = this.img[n]; if (!i) return null; const night = (this.live || this.key()).endsWith('night') && !warm, k = n + (night ? '*' : '+'); if (this.img[k]) return this.img[k];
-    const SC = /^(npc|act)_/.test(n) ? 2 : 4, c = document.createElement('canvas'); c.width = i.width * SC; c.height = i.height * SC; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, c.width, c.height);
-    if (night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#a3a2e2'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(i, 0, 0, c.width, c.height); }
+    const i = this.img[n]; if (!i) return null; const dk = (this.live || this.key()).endsWith('night'); if (warm && dk) { i.k = /^(npc|act)_/.test(n) ? 0.5 : 0.25; i.raw = true; return i; } const night = dk && !warm, k = n + (night ? '*' : '+'); if (this.img[k]) return this.img[k];
+    const SC = 2, c = document.createElement('canvas'); c.width = i.width * SC; c.height = i.height * SC; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, c.width, c.height);
+    if (night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#7678bc'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(i, 0, 0, c.width, c.height); }
+    if (!/^(npc|act)_/.test(n)) c.k = 0.5;     // the drawing code counts in quarters-size pixels
     return (this.img[k] = c);
   }
   layout() {
@@ -243,7 +268,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     this.stage.style.marginTop = '0px';
     const nh = nv ? nv.offsetTop + nv.offsetHeight + 8 : 92, W = this.stage.clientWidth || 1440, H = this.stage.clientHeight || window.innerHeight || 900;
     const ih = window.innerHeight || 900, far = this.state.far, phone = W < 760, low = ih < 520 && W > ih;   // low: a phone held sideways
-    this.stage.toggleAttribute('data-far', !!far); this.stage.toggleAttribute('data-walk', (W < 760 || (ih < 620 && W < 1000)) && !!this.walked && !far);
+    this.stage.toggleAttribute('data-far', !!far); this.stage.toggleAttribute('data-walk', !!this.walked && !far && !!this.state.game);
     if (this.text) this.text.style.paddingTop = nh + (low ? 0 : phone ? 10 : 4) + 'px';
     const room = this.W.titleRoom || 130, mapH = this.W.size[1];
     let tb = (this.text && this.text.offsetHeight) || nh, s;
@@ -295,7 +320,13 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     if (this.free(x, y) && p.length) p[p.length - 1] = [x, y]; else if (this.free(x, y)) p.push([x, y]);
     const out = []; let at = [o.x, o.y], i = 0; while (i < p.length) { let j = i; for (let m = p.length - 1; m > i; m--) if (this.clear(at, p[m])) { j = m; break; } out.push(p[j]); at = p[j]; i = j + 1; } return out;
   }
-  go(x, y, then) { const m = this.me; this.wet = !!m.swim; m.path = this.route(m, x, y); this.wet = false; if (m.swim) m.face = x < m.x ? -1 : 1; m.then = then || null; m.mode = 'walk'; m.t = 0; if (this.mq && this.mq.matches) { const e = m.path[m.path.length - 1]; if (e) { m.x = e[0]; m.y = e[1]; } m.path = []; m.mode = 'idle'; m.then = null; this.camTo(true); if (then) then(); this.frame(0); } }
+  go(x, y, then) { const m = this.me; this.wet = !!m.swim; if (m.swim) this.over = this.round(m); m.path = this.route(m, x, y); this.over = null; this.wet = false; if (m.swim) m.face = x < m.x ? -1 : 1; m.then = then || null; m.mode = 'walk'; m.t = 0; if (this.mq && this.mq.matches) { const e = m.path[m.path.length - 1]; if (e) { m.x = e[0]; m.y = e[1]; } m.path = []; m.mode = 'idle'; m.then = null; this.camTo(true); if (then) then(); this.frame(0); } }
+  // the water map with what lies still in it (seals, bathers) marked as closed, so a way leads round them
+  round(m) {
+    const C = this.G.cell, S = (this.afloat || []).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.r || 34])).filter((q) => Math.hypot(m.x - q[0], (m.y - q[1]) * 1.35) > q[2] + 4), g = this.G.sea[this.state.season].slice();
+    S.forEach((q) => { for (let r = Math.floor((q[1] - q[2]) / C); r <= (q[1] + q[2]) / C; r++) { if (!g[r]) continue; let row = ''; for (let c = 0; c < g[r].length; c++) row += g[r][c] === '.' && Math.hypot(c * C + C / 2 - q[0], (r * C + C / 2 - q[1]) * 1.35) < q[2] + 4 ? '#' : g[r][c]; g[r] = row; } });
+    return g;
+  }
   along(o, v, dt) { const e = o.path[0]; if (!e) return true; const dx = e[0] - o.x, dy = e[1] - o.y, d = Math.hypot(dx, dy), k = v * dt; if (d > 0.5) o.d = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); if (d <= k) { o.x = e[0]; o.y = e[1]; o.path.shift(); return !o.path.length; } o.x += dx / d * k; o.y += dy / d * k; o.walk += k; return false; }
   say(t, who, ms) {
     clearTimeout(this.bt); clearTimeout(this.bf); clearInterval(this.ty); if (!this.bub) return; this.who = who; this.fade = false;
@@ -372,7 +403,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
       ['Wow! A real robot! Can I have one too? Please?', 'Mister, are you famous?', 'Your glasses are so shiny I can see myself!', 'Tag! You are it!', 'My dog likes you. My dog likes everybody. But you more!'],
       ['Hey, how is it going? Good to see you.', 'That is one stylish pair of glasses.', 'Heard you make machines see things. Can they see me waving?', 'If you hear beeping at night, it is probably your robot.', 'Keep it up, champ. The whole town is cheering.']][o.i % 6].slice();
     const T = { winter: ['Love the beanie! Very cosy.', 'Your robot has a scarf too? That is adorable!'], spring: ['The blossoms match your red shirt!'], summer: ['Perfect day for a swim, right?', 'Red shirt, blue sea. Great combo!'], autumn: ['That coat and scarf? Ten out of ten.'] }[s]; L.push(...T); if (s === 'winter') L.forEach((t, i) => { if (/jumping in/.test(t)) L[i] = 'Psst. The sea froze over. Go for a skate!'; }); if (night) L.push('Sunglasses at night? Now that is confidence.'); if (this.xmas && s === 'winter') L.push('Merry Christmas! Did you see the big tree?', night ? 'Look up! I swear I just saw a sleigh!' : 'If you come back at night, watch the sky...');
-    let n = Math.floor(Math.random() * L.length); if (L[n] === o.last) n = (n + 1) % L.length; o.last = L[n]; if (m.mode === 'walk' && !m.then && !past) { m.path = []; m.mode = 'idle'; m.t = 0; } if (m.mode === 'idle') m.d = o.d === 'r' ? 'l' : o.d === 'l' ? 'r' : o.d === 'd' ? 'u' : 'd'; this.say(L[n], o, 4200);
+    let n = Math.floor(Math.random() * L.length); if (L[n] === o.last) n = (n + 1) % L.length; o.last = L[n]; if (!m.swim && m.mode === 'walk' && !m.then && !past) { m.path = []; m.mode = 'idle'; m.t = 0; } if (m.mode === 'idle') m.d = o.d === 'r' ? 'l' : o.d === 'l' ? 'r' : o.d === 'd' ? 'u' : 'd'; this.say(L[n], o, 4200);
   }
   // Enter or space: talk to whoever stands closest
   greet() {
@@ -397,6 +428,101 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const s = this.state.season, t = this.state.theme, n = { winter: 110, spring: 34, summer: 0, autumn: 30 }[s]; this.parts = [];
     for (let i = 0; i < n; i++) this.parts.push({ x: Math.random() * 1480 - 20, y: Math.random() * 1100 - 200, z: Math.random(), p: Math.random() * 6.28, c: Math.floor(Math.random() * 4) });
   }
+  // autumn nights are spooky: lanterns by the doors, skeletons, a shy ghost, bats, a black cat and eyes in the trees
+  // the Halloween sheet, fetched only on an autumn night: a dimmed copy for the dark, and the lit pumpkin faces
+  spookArt() {
+    const i = this.img.spooky; if (!i) { this.pic(this.A.spooky, 'spooky'); return null; }
+    let a = this.spk; if (a && a.src === i) return a;
+    const make = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; return c; }, dim = make(), g = dim.getContext('2d');
+    g.drawImage(i, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#8f8cc8'; g.fillRect(0, 0, i.width, i.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(i, 0, 0);
+    const face = document.createElement('canvas'); face.width = i.width; face.height = 104; const f = face.getContext('2d'); f.drawImage(i, 0, 0);
+    try { const d = f.getImageData(0, 0, face.width, face.height), p = d.data; for (let n = 0; n < p.length; n += 4) if (!(p[n] > 225 && p[n + 1] > 165 && p[n + 2] < 170)) p[n + 3] = 0; f.putImageData(d, 0, 0); } catch (e) { f.clearRect(0, 0, face.width, face.height); }
+    return (a = this.spk = { src: i, dim, face });
+  }
+  haunt() {
+    this.wet = false; this.over = null; const taken = [];
+    // only where there is room all round, so nothing here ever closes a way through
+    const fits = (x, y) => this.free(x, y) && [0, 1, 2, 3, 4, 5, 6, 7].every((a) => this.free(x + Math.cos(a * 0.785) * 30, y + Math.sin(a * 0.785) * 24)) && !taken.some((o) => Math.hypot(o[0] - x, o[1] - y) < 56);
+    const spot = (x0, y0) => { for (let r = 0; r <= 120; r += 8) for (let a = 0; a < 8; a++) { const x = Math.round(x0 + Math.cos(a * 0.785) * r), y = Math.round(y0 + Math.sin(a * 0.785) * r); if (fits(x, y)) { taken.push([x, y]); return { x, y }; } } return null; };
+    const lamps = []; Object.values(this.W.buildings).forEach((b, i) => { const q = spot(b.door[0] + (i % 2 ? 40 : -40), b.door[1] + 6); if (q) lamps.push(q); });
+    [[372, 690], [648, 560], [940, 940], [240, 480], [1240, 640]].forEach((q) => { const o = spot(q[0], q[1]); if (o) lamps.push(o); });
+    const bones = [[560, 420, 'I trained all night too. Look how that went.'], [150, 720, 'Boo! Sorry. Nobody ever visits this corner.'], [1150, 930, 'Still waiting for my loss to converge.']].map((q) => { const o = spot(q[0], q[1]); return o && Object.assign(o, { line: q[2], said: false }); }).filter(Boolean);
+    const hand = spot(330, 320), cat = spot(610, 700);
+    return { lamps, bones, hand, cat, up: 0 };
+  }
+  // they are solid: their little footprints are taken off the walk map for the night, so routes go round them
+  wall(q) {
+    const s = this.state.season, C = this.G.cell; this.open = [s, this.G.by[s]];
+    const rows = this.G.by[s].map((row) => [...row]); q.lamps.concat(q.bones, q.cat ? [q.cat] : []).forEach((o) => { for (let y = o.y - 6; y <= o.y + 2; y += 4) for (let x = o.x - 10; x <= o.x + 10; x += 4) { const r = rows[Math.floor(y / C)]; if (r && r[Math.floor(x / C)] === '.') r[Math.floor(x / C)] = '#'; } });
+    this.G.by[s] = rows.map((row) => row.join('')); this.settle();
+  }
+  unhaunt() { if (this.open) { this.G.by[this.open[0]] = this.open[1]; this.open = null; } }
+  hauntStep(dt) {
+    const key = this.key(); if (this.spookKey !== key || !this.spook) { this.unhaunt(); this.spookKey = key; this.spook = this.haunt(); this.wall(this.spook); }
+    const q = this.spook, m = this.me, near = (o, r) => Math.hypot(m.x - o.x, (m.y - o.y) * 1.3) < r;
+    q.bones.forEach((o) => { if (near(o, 62)) { if (!o.said && this.playing() && !this.asking) { o.said = true; this.say(o.line); } } else if (!near(o, 130)) o.said = false; });
+    if (q.hand) q.up = Math.max(0, Math.min(1, q.up + (near(q.hand, 90) ? dt * 1.8 : -dt)));
+  }
+  spr(c, a, col, row, x, y, light) {
+    const put = (im) => c.drawImage(im, col * 112, row * 104, 112, 104, x - 28, y - 50, 56, 52);
+    put(a.dim); if (light > 0.03) { const was = c.globalAlpha; c.globalAlpha = was * Math.min(0.85, light); put(a.src); c.globalAlpha = was; }
+  }
+  hauntDraw(c, L, see, lit) {
+    const q = this.spook, T = this.tt, a = this.spookArt(); if (!a) return;
+    const shade = (x, y, w) => { c.fillStyle = 'rgba(12,8,34,0.38)'; c.beginPath(); c.ellipse(x, y - 1, w, w * 0.3, 0, 0, 6.3); c.fill(); };
+    const add = (o, fn) => { if (see(o.x - 30, o.y - 54, 60, 60)) L.push([o.y, fn]); };
+    q.lamps.forEach((o, i) => add(o, () => { const n = i % 4; shade(o.x, o.y, 14); this.spr(c, a, n, 0, o.x, o.y, 0.3 + lit(o.x, o.y)); c.globalAlpha = 0.85 + 0.15 * Math.sin(T * 9 + i * 2.3); c.drawImage(a.face, n * 112, 0, 112, 104, o.x - 28, o.y - 50, 56, 52); c.globalAlpha = 1; }));
+    q.bones.forEach((o, i) => add(o, () => {
+      const t = Math.floor(T * 3.2), sits = i === 1, row = sits ? 3 : o.said ? 2 : 1, col = sits ? (o.said ? t % 3 : 3) : o.said ? [0, 1, 2, 1][t % 4] : [0, 1, 2, 1][Math.floor(T * 1.1 + i) % 4];
+      shade(o.x, o.y, sits ? 17 : 12); this.spr(c, a, col, row, o.x, o.y, lit(o.x, o.y));
+    }));
+    if (q.cat) add(q.cat, () => { const o = q.cat, t = T % 9; shade(o.x, o.y, 11); this.spr(c, a, t < 0.25 ? 1 : t > 6 ? 2 + Math.floor(T * 2) % 2 : 0, 5, o.x, o.y, lit(o.x, o.y) + 0.12); });
+    if (q.hand && q.up > 0) add(q.hand, () => { const u = q.up; q.held = u >= 1 ? (q.held || T) : 0; this.spr(c, a, u < 0.4 ? 0 : u < 0.8 ? 1 : q.held && T - q.held > 1.2 ? 3 : 2, 6, q.hand.x, q.hand.y, lit(q.hand.x, q.hand.y) + 0.15); });
+  }
+  hauntGlow(c) {
+    const q = this.spook, T = this.tt, m = this.me; let o = this.pkGlow; if (!o) { o = this.pkGlow = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'), h = x.createRadialGradient(32, 32, 0, 32, 32, 32); h.addColorStop(0, '#ff9a2a'); h.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = h; x.fillRect(0, 0, 64, 64); }
+    c.globalCompositeOperation = 'lighter'; q.lamps.forEach((p, i) => { c.globalAlpha = 0.3 + 0.08 * Math.sin(T * 7 + i * 2) + 0.05 * Math.sin(T * 13 + i); c.drawImage(o, p.x - 30, p.y - 38, 60, 52); }); c.globalCompositeOperation = 'source-over';
+    // eyes in the trees, blinking
+    c.fillStyle = '#ffd23a'; [[46, 300], [70, 770], [1396, 862], [408, 70], [1290, 940], [30, 520]].forEach((p, i) => { c.globalAlpha = (T * 0.6 + i * 1.7) % 5 < 0.25 || (T * 0.23 + i * 0.41) % 3 < 1 ? 0 : 0.95; c.fillRect(p[0] - 6, p[1], 4, 3); c.fillRect(p[0] + 3, p[1], 4, 3); });
+    // a shy ghost: it hides its eyes, peeks, and fades away when he comes close
+    const gx = 250 + Math.sin(T * 0.17) * 150, gy = 420 + Math.sin(T * 0.31) * 90 + Math.sin(T * 2) * 4, d = Math.hypot(m.x - gx, m.y - gy), far = Math.max(0, Math.min(1, (d - 60) / 90)), art = this.spookArt();
+    if (art && far > 0.02) { c.globalAlpha = 0.72 * far; this.spr(c, art, d < 130 ? 2 : d < 190 ? 3 : Math.floor(T * 1.4) % 2, 4, gx, gy, 0.25); c.globalAlpha = 1; }
+    // bats
+    c.fillStyle = '#0d0820'; c.globalAlpha = 0.95; for (let i = 0; i < 6; i++) { const x = 1500 - ((T * (46 + i * 5) + i * 263) % 1600), y = 130 + i * 118 % 560 + Math.sin(T * 2.3 + i) * 16, up = Math.floor(T * 9 + i) % 2 ? -4 : 2; c.fillRect(x - 2, y - 1, 5, 4); c.fillRect(x - 8, y + up, 6, 2); c.fillRect(x + 3, y + up, 6, 2); c.fillRect(x - 12, y + up + 2, 4, 2); c.fillRect(x + 9, y + up + 2, 4, 2); }
+    c.globalAlpha = 1;
+  }
+  // autumn: raked heaps of dry leaves. Run through one and it scatters; it is whole again when the light or season changes
+  raked() {
+    const out = [], fits = (x, y) => this.free(x, y) && this.free(x - 22, y) && this.free(x + 22, y) && this.free(x, y - 10) && this.free(x, y + 6);
+    this.wet = false; this.over = null;
+    [[468, 688], [102, 262], [582, 178], [126, 610], [774, 688], [294, 832], [600, 508], [402, 262], [84, 436], [252, 220], [642, 640], [180, 802], [510, 262], [192, 298]].forEach((q, n) => {
+      for (let r = 0; r <= 72; r += 8) for (let a = 0; a < 8; a++) { const x = q[0] + Math.round(Math.cos(a * 0.785) * r), y = q[1] + Math.round(Math.sin(a * 0.785) * r); if (fits(x, y) && !out.some((o) => Math.hypot(o.x - x, o.y - y) < 60)) { out.push({ x, y, v: n % 3, gone: false, floor: null }); return; } }
+    });
+    return out;
+  }
+  leafCols() { const day = ['#d88a10', '#d4683a', '#a85a30', '#e6ac3c', '#b84434', '#8c4a2c']; if (this.state.theme !== 'night') return day; return day.map((h) => '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(h.slice(i, i + 2), 16) * [0.46, 0.44, 0.66][k]).toString(16).padStart(2, '0')).join('')); }
+  leaf(g, x, y, col, turn) { g.fillStyle = col; const X = Math.round(x / 2) * 2, Y = Math.round(y / 2) * 2, d = turn ? 2 : -2; g.fillRect(X - d - 2, Y - 2, 4, 2); g.fillRect(X - 2, Y, 4, 2); if (turn) g.fillRect(X, Y + 2, 4, 2); else g.fillRect(X - 4, Y + 2, 4, 2); }
+  heapArt(v) {
+    const key = this.key() + v, C = this.heaps || (this.heaps = {}); if (C[key]) return C[key];
+    const c = C[key] = document.createElement('canvas'); c.width = 60; c.height = 36; const g = c.getContext('2d'), col = this.leafCols(); let n = 11 + v * 97; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, L = [];
+    g.fillStyle = 'rgba(30,14,20,0.32)'; g.beginPath(); g.ellipse(30, 28, 28, 7, 0, 0, 6.3); g.fill();
+    for (let i = 0; i < 110; i++) { const u = rnd() * 2 - 1, top = (1 - u * u) * (17 + v * 2); L.push([30 + u * 25, 29 - rnd() * top + rnd() * 3, col[Math.floor(rnd() * col.length)], rnd() < 0.5]); }
+    L.sort((a, q) => a[1] - q[1]).forEach((l) => { this.leaf(g, l[0] + 1, l[1] + 1, 'rgba(40,16,10,0.5)', l[3]); this.leaf(g, l[0], l[1], l[2], l[3]); });
+    return c;
+  }
+  heapStep(dt) {
+    const key = this.key();
+    if (this.heapKey !== key || !this.mounds) { this.heapKey = key; this.heaps = {}; this.mounds = this.raked(); this.flying = []; this.heapWas = null; }
+    const who = [this.me, this.bot], was = this.heapWas || who.map((o) => [o.x, o.y]);
+    who.forEach((o, i) => { const dx = o.x - was[i][0], dy = o.y - was[i][1], step = Math.hypot(dx, dy); if (step < 0.15 || step > 40 || o.swim) return;
+      this.mounds.forEach((q) => { if (q.gone || Math.abs(o.x - q.x) > 27 || Math.abs(o.y - q.y) > 13) return; q.gone = true; const f = q.floor = document.createElement('canvas'); f.width = 220; f.height = 150; const col = this.leafCols(), ux = dx / step, uy = dy / step;
+        for (let k = 0; k < 70; k++) { const a = Math.random() * 6.28, sp = 20 + Math.random() * 90; this.flying.push({ q, x: q.x + (Math.random() - 0.5) * 36, y: q.y + (Math.random() - 0.5) * 8, z: 3 + Math.random() * 12, u: Math.cos(a) * sp + ux * 70, v: Math.sin(a) * sp * 0.55 + uy * 45, w: 45 + Math.random() * 110, p: Math.random() * 6.28, c: col[Math.floor(Math.random() * col.length)] }); }
+      });
+    });
+    this.heapWas = who.map((o) => [o.x, o.y]);
+    // each leaf flutters down and then stays where it fell, painted once onto a small patch under its heap
+    this.flying = this.flying.filter((l) => { l.x += l.u * dt; l.y += l.v * dt; l.z += l.w * dt; l.w -= 260 * dt; if (l.w < -35) l.w = -35; l.u *= 1 - 1.9 * dt; l.v *= 1 - 1.9 * dt; l.p += dt * 9; if (l.z > 0) return true; const q = l.q; this.leaf(q.floor.getContext('2d'), l.x - q.x + 110, l.y - q.y + 75, l.c, Math.sin(l.p) > 0); return false; });
+  }
   inWater(x, y) { const P = this.W.water || []; let q = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) q = !q; return q; }
   step(dt) {
     this.tt += dt; this.talkT = Math.max(0, (this.talkT || 0) - dt); this.fx = (this.fx || 0) + dt; const m = this.me, b = this.bot, s = this.state.season, ox = m.x, oy = m.y; m.t += dt;
@@ -410,7 +536,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
       // walking into a door
       if (!m.swim && h[1] < -0.5 && (stuck || m.y === y0)) { const d = this.atDoor(); if (d && d !== this.doorNo) { this.askDoor(d); return; } }
       // lined up a little to one side of a gap: slide over to it
-      if (stuck && !m.swim && (!h[0] || !h[1])) { this.wet = false; const ax = h[1] ? 1 : 0; for (let o = 3; o <= 15 && stuck; o += 3) for (const g of [1, -1]) { const sx = ax ? g : 0, sy = ax ? 0 : g; if (this.free(m.x + sx * o + h[0] * 9, m.y + sy * o + h[1] * 9) && this.free(m.x + sx * Math.min(v, o), m.y + sy * Math.min(v, o))) { m.x += sx * Math.min(v, o); m.y += sy * Math.min(v, o); stuck = false; break; } } }
+      if (stuck && (!h[0] || !h[1])) { this.wet = !!m.swim; const ax = h[1] ? 1 : 0; for (let o = 3; o <= 15 && stuck; o += 3) for (const g of [1, -1]) { const sx = ax ? g : 0, sy = ax ? 0 : g; if (this.free(m.x + sx * o + h[0] * 9, m.y + sy * o + h[1] * 9) && this.free(m.x + sx * Math.min(v, o), m.y + sy * Math.min(v, o))) { m.x += sx * Math.min(v, o); m.y += sy * Math.min(v, o); stuck = false; break; } } }
       // the walkable shore and the water where he can swim do not quite meet, so both ways he reaches across the gap
       if (stuck) { const far = (test) => [8, 14, 20, 26, 32, 38, 44, 50, 56, 62, 68, 74, 80, 86].find((q) => test(m.x + h[0] * q, m.y + h[1] * q));
         // water hard against the pier and the rocks counts too, as long as there is swimming room close by
@@ -423,20 +549,21 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const at = !m.swim && this.atDoor(); if (!at) this.doorNo = null;
     if (at && at !== this.doorNo && !this.asking && m.arrived && m.mode === 'idle') this.askDoor(at);
     m.arrived = false;
-    if (!this.walked && (this.held || m.mode === 'walk')) { this.walked = true; if (window.innerHeight < 620 || window.innerWidth < 760) this.layout(); }
+    if (!this.walked && (this.held || m.mode === 'walk')) { this.walked = true; this.layout(); }
     // the robot flies along his exact path, a few steps behind
     if (m.x !== ox || m.y !== oy) { this.trail.push([m.x, m.y]); m.last = this.tt; if (m.swim && Math.hypot(m.x - ox, m.y - oy) > 0.05) m.sd = Math.abs(m.x - ox) * 1.15 >= Math.abs(m.y - oy) ? 'r' : m.y > oy ? 'd' : 'u'; }
     let left = 0; for (let i = this.trail.length - 1; i > 0; i--) left += Math.hypot(this.trail[i][0] - this.trail[i - 1][0], this.trail[i][1] - this.trail[i - 1][1]);
     let mv = left - 38; const sx = b.x, sy = b.y; while (mv > 0 && this.trail.length > 1) { const q = this.trail[0], d = Math.hypot(q[0] - b.x, q[1] - b.y), v = Math.min(mv, (m.run ? 320 : 150) * dt - Math.hypot(b.x - sx, b.y - sy)); if (v <= 0.01) break; if (d <= v) { b.x = q[0]; b.y = q[1]; this.trail.shift(); mv -= d; if (d === 0) continue; } else { b.x += (q[0] - b.x) / d * v; b.y += (q[1] - b.y) / d * v; break; } }
     const dx = b.x - sx, dy = b.y - sy; if (Math.hypot(dx, dy) > 0.3) { b.d = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'; b.t = 0; } else { b.t += dt; if (b.t > 0.5) b.d = Math.abs(m.y - b.y) > 30 || m.mode === 'emote' ? 'd' : m.x > b.x ? 'r' : 'l'; if (b.t > 2.5) b.d = 'd'; }
     // people, animals and swimmers are solid: he slides past them instead of walking through
-    if (!(m.dv && this.tt - m.dv < 1)) { const S = m.swim ? this.folk.filter((o) => o.wetNow && !(o.act && o.act.surf)).map((o) => [o.x, o.y, 34]).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.r || 34]), this.afloat || []) : this.folk.filter((o) => !o.wetNow).map((o) => [o.x, o.y, 21]).concat(this.pets.map((o) => [o.x, o.y, 15]), s === 'autumn' ? this.wild.map((o) => [o.x, o.y, 13]) : []);
+    if (!(m.dv && this.tt - m.dv < 1)) { const S = m.swim ? this.folk.filter((o) => o.wetNow && !(o.act && o.act.surf)).map((o) => [o.x, o.y, 34]).concat(this.bathers.filter((o) => o.on).map((o) => [o.x, o.y, o.r || 34]), this.afloat || []) : this.folk.filter((o) => !o.wetNow && !(o.x > 820 && o.x < 872 && o.y > 500 && o.y < 692)).map((o) => [o.x, o.y, 21]).concat(this.pets.map((o) => [o.x, o.y, 15]), s === 'autumn' ? this.wild.map((o) => [o.x, o.y, 13]) : []);
       // they never move him: he only stops, or walks around them when he is on his way to somewhere
-      const moved = m.x !== ox || m.y !== oy; this.wet = !!m.swim; if (moved) S.forEach((q) => { const D = (x, y) => Math.hypot(x - q[0], (y - q[1]) * 1.35), d = D(m.x, m.y); if (d >= q[2] || d >= D(ox, oy)) return;
-        const e = m.path[m.path.length - 1]; if (m.mode === 'walk' && e && D(e[0], e[1]) < q[2] + 12) { m.x = ox; m.y = oy; m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; if (f) f(); return; }
+      const moved = m.x !== ox || m.y !== oy; this.wet = !!m.swim; if (moved && !(m.swim && m.mode === 'walk')) S.forEach((q) => { const D = (x, y) => Math.hypot(x - q[0], (y - q[1]) * 1.35), d = D(m.x, m.y); if (d >= q[2] || d >= D(ox, oy)) return;
+        const e = m.path[m.path.length - 1]; if (!m.swim && m.mode === 'walk' && e && D(e[0], e[1]) < q[2] + 12) { m.x = ox; m.y = oy; m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; if (f) f(); return; }
         const a = Math.atan2((m.y - q[1]) * 1.35, m.x - q[0]), st = Math.hypot(m.x - ox, m.y - oy) / q[2], tr = (w) => { const x = q[0] + Math.cos(a + w) * q[2], y = q[1] + Math.sin(a + w) * q[2] / 1.35; return this.free(x, y) && Math.hypot(x - ox, y - oy) < 9 ? [x, y] : null; };
         if (m.mode === 'walk') this.hit = S;
-        const z = m.mode === 'walk' ? tr(st * (m.side || 1)) || ((m.side = -(m.side || 1)), tr(st * m.side)) : Math.abs(Math.sin(Math.atan2((m.y - oy) * 1.35, m.x - ox) - a)) > 0.45 ? tr(0) : null; if (z) { m.x = z[0]; m.y = z[1]; } else { m.x = ox; m.y = oy; } }); this.wet = false; }
+        const z = m.mode === 'walk' ? tr(st * (m.side || 1)) || ((m.side = -(m.side || 1)), tr(st * m.side)) : Math.abs(Math.sin(Math.atan2((m.y - oy) * 1.35, m.x - ox) - a)) > 0.45 ? tr(0) : null; if (z) { m.x = z[0]; m.y = z[1]; } else if (!m.swim) { m.x = ox; m.y = oy; } }); this.wet = false; }
+    if (m.mode === 'walk' && m.swim && m.path.length) { const d = Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.y), n = m.path.length, a = this.sail; if (!a || a.path !== m.path || n < a.n) this.sail = { path: m.path, n, t: this.tt, d }; else if (d < a.d - 6) { a.d = d; a.t = this.tt; } else if (this.tt - a.t > 0.8) { m.path = []; m.mode = 'idle'; m.t = 0; const f = m.then; m.then = null; this.sail = null; if (f) f(); } }
     // somebody stands in a narrow place on the way: find another way round, or stop beside them
     if (m.mode === 'walk' && !m.swim) { const a = this.stall; if (!a || a.path !== m.path) this.stall = { path: m.path, t: this.tt, x: m.x, y: m.y };
       else if (this.tt - a.t > 0.7) { if (Math.hypot(m.x - a.x, m.y - a.y) < 26) this.around(); else this.stall = { path: m.path, t: this.tt, x: m.x, y: m.y }; } } else this.stall = null;
@@ -445,12 +572,12 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     // nobody walks into him: whoever comes too close stops, waits and picks another way
     const stop = (o) => { if (!o.path.length || !near(o, 60)) return false; const q = o.path[0], to = Array.isArray(q) ? q : [q.x, q.y]; if ((to[0] - o.x) * (m.x - o.x) + (to[1] - o.y) * (m.y - o.y) <= 0) return false; o.path = []; o.t = 0; o.wait = 6 + Math.random() * 8; o.next = null; return true; };
     const stroll = (o, list) => { o.t += dt; if (o.talk > 0) { o.talk -= dt; return; } if (stop(o)) return; if (o.path.length) { if (this.along(o, o.v, dt)) { o.t = 0; o.wait = o.dog === undefined ? 8 + Math.random() * 10 : 9 + Math.random() * 14; if (o.dog === undefined) o.d = 'd'; } } else if (o.t > o.wait) { const L = clear(list), q = L[Math.floor(Math.random() * L.length)]; o.path = this.route(o, q[0] + (Math.random() - 0.5) * 34, q[1] + (Math.random() - 0.5) * 14); o.t = 0; o.wait = 9; } };
-    const dark = this.state.theme === 'night', mine = (o) => this.ACTS[s].filter((q) => q.p === o.i && !(q.day && dark) && !(q.xmas && !this.xmas)), done = (o) => { if (o.act && o.act.sea) { const q = o.home || [690, 580]; if (o.wetNow) this.splash(o.x, o.y); o.x = q[0]; o.y = q[1]; } o.act = null; o.busy = 0; o.wetNow = false; o.trips = 1 + Math.floor(Math.random() * 3); o.t = 0; o.wait = 0.6 + Math.random() * 2; o.path = []; o.d = 'd'; }, begin = (o, q) => { o.act = q; o.busy = q.go ? 99 : q.sea ? 45 + Math.random() * 40 : 80 + Math.random() * 80; o.at = this.tt; if (q.sea) { o.wetNow = true; o.ph = Math.random() * 6; } else if (!q.go) { o.x = q.x; o.y = q.y; } };
+    const dark = this.state.theme === 'night', mine = (o) => this.ACTS[s].filter((q) => q.p === o.i && !(q.day && dark) && !(q.xmas && !this.xmas)), done = (o) => { if (o.act && (o.act.sea || o.act.skate)) { const q = o.home || [690, 580]; if (o.wetNow) this.splash(o.x, o.y); o.x = q[0]; o.y = q[1]; } o.act = null; o.busy = 0; o.wetNow = false; o.trips = 1 + Math.floor(Math.random() * 3); o.t = 0; o.wait = 0.6 + Math.random() * 2; o.path = []; o.d = 'd'; }, begin = (o, q) => { o.act = q; o.busy = q.go ? 99 : q.sea ? 45 + Math.random() * 40 : 80 + Math.random() * 80; o.at = this.tt; if (q.skate) { o.wetNow = true; o.ph = 0; } else if (q.sea) { o.wetNow = true; o.ph = Math.random() * 6; } else if (!q.go) { o.x = q.x; o.y = q.y; } };
     if (this.scene !== s + dark) { this.scene = s + dark; const Q = [[128, 600], [180, 905], [1010, 752], [760, 905], [1360, 720], [660, 470], [390, 905], [1150, 905]]; this.folk.forEach((o) => { if (o.act) done(o); o.path = []; o.next = null; const L = o.i < 6 ? mine(o).filter((q) => !q.go) : []; if (L.length) { const q = L[Math.floor(Math.random() * L.length)]; o.home = q.sea ? [700, 596] : null; begin(o, q); } else { const used = this.ACTS[s].filter((a) => a.x && (o.i !== a.p)).map((a) => [a.x, a.y]).concat(this.folk.filter((u) => u.i < o.i && !u.act).map((u) => [u.x, u.y])), spot = Q.slice(o.i).concat(Q).find((c) => used.every((u) => Math.hypot(u[0] - c[0], u[1] - c[1]) > 90)) || Q[o.i], q = this.close('by', ...spot); o.x = q[0]; o.y = q[1]; o.d = 'd'; o.t = 0; o.wait = 40 + Math.random() * 60; } }); }
     // everybody has a place of their own and stays there for a while; one or two at most are on their way
     this.folk.forEach((o) => {
       o.cool = Math.max(0, (o.cool || 0) - dt); const q = o.act;
-      if (q && o.busy > 0 && !q.go) { o.busy -= dt; if (o.talk > 0) o.talk -= dt; if (q.sea && !q.surf) { o.ph += dt * 0.42; o.flip = Math.cos(o.ph) < 0; o.x = q.sea[0] + Math.sin(o.ph) * q.sea[2]; o.y = q.sea[1] + Math.sin(o.ph * 0.7) * q.sea[3]; }
+      if (q && o.busy > 0 && !q.go) { o.busy -= dt; if (o.talk > 0) o.talk -= dt; if (q.skate) { o.ph += dt * 0.55; o.x = 896 + Math.sin(o.ph) * 130; o.y = 150 + Math.sin(o.ph * 2) * 40; o.flip = Math.cos(o.ph) < 0; o.wetNow = true; } else if (q.sea && !q.surf) { o.ph += dt * 0.42; o.flip = Math.cos(o.ph) < 0; o.x = q.sea[0] + Math.sin(o.ph) * q.sea[2]; o.y = q.sea[1] + Math.sin(o.ph * 0.7) * q.sea[3]; }
         if (o.busy <= 0) { const L = mine(o).filter((n) => n !== q); if (!L.length || walkers() > 0 || near(o, 120) || (q.sea && o.x > this.cam - 40 && o.x < this.cam + this.vw + 40 && o.y > (this.camY || 0) - 40 && o.y < (this.camY || 0) + this.vh + 40)) o.busy = 25 + Math.random() * 30; else { done(o); const n = L[Math.floor(Math.random() * L.length)]; if (n.go) { const F = clear(this.spots).slice().sort((u, v) => Math.hypot(v[0] - o.x, v[1] - o.y) - Math.hypot(u[0] - o.x, u[1] - o.y))[Math.floor(Math.random() * 3)]; o.path = this.route(o, F[0], F[1]); if (o.path.length) begin(o, n); } else { const h = n.sea ? this.close('by', 700, 600) : this.close('by', n.x, n.y); o.home = h; o.path = this.route(o, h[0], h[1]); o.next = n; if (!o.path.length) begin(o, n); } o.wait = 4; } } }
       else if (q && q.go) { if (!o.path.length || stop(o)) { o.act = null; o.path = []; o.t = 0; o.wait = 6; o.d = 'd'; } else { const px = o.x; this.along(o, q.go, dt); if (Math.abs(o.x - px) > 0.15) o.flip = o.x < px; } }
       else { const was = o.path.length; if (o.path.length || o.talk > 0) stroll(o, this.spots); else { o.t += dt; if (o.t > o.wait && walkers() === 0) { const L = o.i < 6 ? mine(o).filter((n) => !n.go) : []; if (L.length) { const n = L[Math.floor(Math.random() * L.length)], h = n.sea ? this.close('by', 700, 600) : this.close('by', n.x, n.y); o.home = h; o.next = n; o.path = this.route(o, h[0], h[1]); if (!o.path.length) begin(o, n); } else { o.t = 99; stroll(o, this.spots); } } }
@@ -497,6 +624,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     if (s !== 'winter' && Math.random() < dt * 6) { const x = Math.random() * 1440, y = Math.random() * this.W.size[1]; if (this.inWater(x, y)) this.drops.push({ x, y, t: 0 }); } this.drops = this.drops.filter((p) => (p.t += dt) < 1.2);
     // petals, leaves and snow ride the same wind: mostly sideways, slowly sinking, with gusts
     const wd = { winter: 46, spring: 62, summer: 4, autumn: 84 }[s], sink = { winter: 24, spring: 13, autumn: 15 }[s], gust = 1 + 0.45 * Math.sin(this.tt * 0.5) * Math.sin(this.tt * 0.23 + 1); this.parts.forEach((p) => { p.p += dt * (1 + p.z); if (s === 'summer') { p.x += Math.cos(p.p * 0.7 + p.c) * 22 * dt; p.y += Math.sin(p.p) * 18 * dt; if (p.y < 200) p.y += 20 * dt; } else { p.x -= wd * (0.7 + p.z * 0.7) * gust * dt; p.y += (sink * (0.6 + p.z * 0.8) + Math.sin(p.p * 1.6) * (s === 'winter' ? 7 : 20)) * dt; } if (p.x < -24) { p.x = 1450 + Math.random() * 40; p.y = -this.extra + Math.random() * (this.W.size[1] + this.extra); } if (p.y > this.W.size[1] + 10) { p.y = -this.extra - 10; p.x = Math.random() * 1500; } });
+    if (s === 'autumn') this.heapStep(dt); else if (this.mounds) { this.mounds = this.heaps = null; this.flying = []; } if (s === 'autumn' && this.state.theme === 'night') this.hauntStep(dt); else if (this.spook) { this.unhaunt(); this.spook = this.spk = null; delete this.img.spooky; delete this.img['#spooky']; }
     this.camTo(false);
   }
   // rolling waves: drawn on their own sheet, then cut to the open water
@@ -504,7 +632,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   wx(k, y) { const u = (this.surf + k / 6) % 1; return 830 - u * 860 + (y - 350) * 0.16 + Math.sin(y * 0.012 + k * 2) * 13 + Math.sin(y * 0.031 + this.tt * 0.5 + k) * 4; }
   waves(s, night) {
     const N = 6, P = { winter: 0.34, spring: 0.62, summer: 0.95, autumn: 1.15 }[s], w = this.wv || (this.wv = Object.assign(document.createElement('canvas'), { width: 768, height: 704 })), c = w.getContext('2d'), m = this.img['sea_' + s]; if (!m) return null;
-    if (s === 'winter') return this.ice(night, m);
+    if (s === 'winter') { if (this.iceK !== 'none') { this.iceK = 'none'; this.wv.getContext('2d').clearRect(0, 0, this.wv.width, this.wv.height); } return; }
     this.iceK = null; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, 768, 704); c.lineCap = 'round'; c.lineJoin = 'round'; const white = night ? '#b9c8ff' : '#ffffff', lift = night ? '#4a62c8' : '#6fb6ee', deep = night ? '#0a1240' : '#0a3a86';
     for (let k = 0; k < N; k++) {
       const u = (this.surf + k / N) % 1, g = Math.min(1, u * 5) * (0.35 + u * 0.75) * P, line = (dx) => { c.beginPath(); for (let y = 0; y <= 704; y += 16) { const x = this.wx(k, y) + dx; if (y) c.lineTo(x, y); else c.moveTo(x, y); } };
@@ -523,24 +651,6 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(m, 0, 0); return w;
   }
   // winter: the bay is frozen over. Painted once, then cut to the water like the waves
-  ice(night, m) {
-    const w = this.wv, c = w.getContext('2d'), key = 'ice' + night; if (this.iceK === key) return w; this.iceK = key;
-    let n = 7; const R = () => (n = (n * 16807) % 2147483647) / 2147483647, W = this.W.water, shore = (width, col, a) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = width; c.beginPath(); W.forEach((p, i) => { if (i) c.lineTo(p[0] - 672, p[1]); else c.moveTo(p[0] - 672, p[1]); }); c.stroke(); };
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, 768, 704); c.lineCap = 'round'; c.lineJoin = 'round';
-    const g = c.createLinearGradient(0, 0, 768, 704); g.addColorStop(0, night ? '#6f86bd' : '#d8eefa'); g.addColorStop(0.5, night ? '#5d74ad' : '#bfe0f4'); g.addColorStop(1, night ? '#52679f' : '#a9d0ec'); c.fillStyle = g; c.globalAlpha = 0.9; c.fillRect(0, 0, 768, 704);
-    const blob = (x, y, a, b, col, al) => { c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 6.3); c.fill(); };
-    for (let i = 0; i < 26; i++) blob(R() * 768, R() * 704, 40 + R() * 70, 12 + R() * 22, i % 3 ? (night ? '#8ea3d4' : '#eef9ff') : (night ? '#3f548f' : '#90bfe2'), 0.22);
-    // long soft glints across the ice
-    c.strokeStyle = night ? '#c4d2ff' : '#ffffff'; for (let i = 0; i < 90; i++) { const x = R() * 800, y = R() * 704, l = 8 + R() * 30; c.globalAlpha = 0.18 + R() * 0.3; c.lineWidth = 1 + R() * 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - l, y + l * 0.35); c.stroke(); }
-    // cracks
-    for (let i = 0; i < 16; i++) { let x = R() * 768, y = R() * 704, a = R() * 6.3; const path = [[x, y]]; for (let k = 0; k < 5 + R() * 5; k++) { a += (R() - 0.5) * 1.5; x += Math.cos(a) * (9 + R() * 16); y += Math.sin(a) * (7 + R() * 10); path.push([x, y]); }
-      [['#ffffff', 2.2, 0.55, 0], [night ? '#2f4380' : '#6fa3cf', 1, 0.6, 1.2]].forEach((q) => { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.globalAlpha = q[2]; c.beginPath(); path.forEach((p, k) => { if (k) c.lineTo(p[0], p[1] + q[3]); else c.moveTo(p[0], p[1] + q[3]); }); c.stroke(); }); }
-    // snow drifted against the shore
-    shore(30, night ? '#93a6d6' : '#eaf6ff', 0.55); shore(14, night ? '#b4c3ea' : '#ffffff', 0.95);
-    for (let i = 0; i < 120; i++) { const k = Math.floor(R() * (W.length - 1)), u = R(); blob(W[k][0] + (W[k + 1][0] - W[k][0]) * u - 672 + (R() - 0.3) * 26, W[k][1] + (W[k + 1][1] - W[k][1]) * u + (R() - 0.5) * 16, 3 + R() * 9, 2 + R() * 5, night ? '#c3d0f2' : '#ffffff', 0.9); }
-    for (let i = 0; i < 34; i++) { const x = R() * 768, y = R() * 704, r = 6 + R() * 15; blob(x, y + 1.5, r, r * 0.42, night ? '#48609c' : '#9cc4e4', 0.5); blob(x, y, r, r * 0.4, night ? '#a9bae6' : '#f8fcff', 0.85); }
-    c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(m, 0, 0); c.globalCompositeOperation = 'source-over'; return w;
-  }
   // in the water (or on the winter ice): sheets are 80x72 cells
   wetDraw(c, s, sh) {
     const me = this.me, winter = s === 'winter', mv = me.mode !== 'idle', t = this.tt, i = this.sp('swim_' + s), jump = (t - (me.dv || -9)) / 0.95, F = me.face || 1, side = !me.sd || me.sd === 'r';
@@ -574,8 +684,19 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     else if (side) cell(0, Math.floor(t * 9) % 8, me.x, y, F < 0);
     else cell(me.sd === 'd' ? 1 : 2, Math.floor(t * 6) % 4, me.x, y, false);
   }
+  // two beams sweep round the lantern, seen a little from above; they flare as they face us
+  beam(c) {
+    const X = 1270, Y = 258, a = this.tt * 0.8, flare = Math.pow(Math.max(0, Math.sin(a), Math.sin(a + Math.PI)), 24);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    [a, a + Math.PI].forEach((t) => {
+      const near = 0.6 + 0.4 * Math.sin(t), len = 520, tip = (d) => [X + Math.cos(t + d) * len, Y + Math.sin(t + d) * len * 0.55];
+      [[0.17, 0.16], [0.09, 0.22], [0.035, 0.3]].forEach((w) => { const e = tip(0), g = c.createLinearGradient(X, Y, e[0], e[1]), p = tip(-w[0]), q = tip(w[0]); g.addColorStop(0, 'rgba(255,240,190,' + (w[1] * (0.6 + near)) + ')'); g.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(X, Y); c.lineTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.closePath(); c.fill(); });
+    });
+    const r = 26 + flare * 70, g = c.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, 'rgba(255,246,210,0.95)'); g.addColorStop(0.3, 'rgba(255,222,140,' + (0.35 + flare * 0.3) + ')'); g.addColorStop(1, 'rgba(255,210,120,0)'); c.fillStyle = g; c.fillRect(X - r, Y - r, r * 2, r * 2); c.restore();
+  }
   frame() {
     if (!this.cv || !this.ready || !this.live) return; const c = this.cv.getContext('2d'), k = this.k, I = this.img, W = this.W, K = this.live, s = K.split('_')[0], night = K.endsWith('night'), oy = -Math.round((this.camY || 0) * k) / k, vw = this.vw, ox = -Math.round(this.cam * k) / k;
+    if (!c.halved) { c.halved = 1; const D = c.drawImage.bind(c); c.drawImage = (i, ...a) => { if (!i.k || a.length !== 8) return D(i, ...a); const sm = c.imageSmoothingEnabled; if (i.raw) c.imageSmoothingEnabled = false; D(i, a[0] * i.k, a[1] * i.k, a[2] * i.k, a[3] * i.k, a[4], a[5], a[6], a[7]); c.imageSmoothingEnabled = sm; }; }
     c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low'; c.fillStyle = W.skyTop[K]; c.fillRect(0, 0, vw + 1, this.vh + 1);
     if (night && oy > 8) for (let i = 0; i < 40; i++) { const x = (i * 377.5) % 1430, y = (i * 61.8) % Math.max(20, oy - 6), r = 1.2 + (i % 3) * 0.7; c.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(this.tt * 1.2 + i)); c.fillStyle = '#fff'; c.fillRect(x + ox, y, r * 1.6, r * 1.6); } c.globalAlpha = 1;
     const m = this.base || I['map_' + K]; if (m && vw > 1442) { if (this.softK !== m) { this.softK = m; const q = this.soft || (this.soft = document.createElement('canvas')); q.width = 24; q.height = 16; q.getContext('2d').drawImage(m, 0, 0, 24, 16); } const cover = Math.max(vw / 1440, this.vh / 1000); c.globalAlpha = 0.45; c.drawImage(this.soft, (vw - 1440 * cover) / 2, (this.vh - 1000 * cover) / 2, 1440 * cover, 1000 * cover); c.globalAlpha = 1; } c.translate(ox, oy); const VX = this.cam || 0, VY = this.camY || 0, see = (x, y, w, h) => x < VX + vw && x + w > VX && y < VY + this.vh && y + h > VY; if (m) { const q = m.width / 1440, x = Math.max(0, VX - 1), y = Math.max(0, VY - 1), w = Math.min(1440 - x, vw + 2), h = Math.min(W.size[1] - y, this.vh + 2); c.drawImage(m, x * q, y * q, w * q, h * q, x, y, w, h); } c.imageSmoothingQuality = 'medium';
@@ -584,6 +705,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     const GL = night && W.glow ? W.glow[s] || [] : [], lit = (x, y) => { let v = 0; GL.forEach((q) => { const d = Math.hypot(x - q[0], (y - q[1]) * 1.2) / (q[2] * 1.5 + 40); if (d < 1) v = Math.max(v, 1 - d); }); return Math.min(1, v * 1.5); };
     if (see(672, 0, 768, 704)) { this.wn = (this.wn || 0) + 1; const wv = this.wn % 2 || !this.wvOk ? (this.wvOk = this.waves(s, night)) : this.wvOk; if (wv) c.drawImage(wv, 672, 0); }
     if (s === 'winter' && this.glide) { c.lineCap = 'round'; this.glide.forEach((q) => { c.globalAlpha = Math.max(0, 1 - (this.tt - q.t) / 3) * 0.8; c.strokeStyle = night ? '#d5e0ff' : '#ffffff'; c.lineWidth = 1.1; [-4, 4].forEach((d) => { c.beginPath(); c.moveTo(q.a[0] + d, q.a[1]); c.lineTo(q.b[0] + d, q.b[1]); c.stroke(); }); }); c.globalAlpha = 1; }
+    if (s === 'autumn' && this.mounds) this.mounds.forEach((q) => { if (q.floor && see(q.x - 110, q.y - 75, 220, 150)) c.drawImage(q.floor, q.x - 110, q.y - 75); });
     const Z = 1, row = this.HR, fr = (sheet, r, f, w, h, x, y, cx, base, z) => { const q = z || Z, S4 = /^npc_/.test(sheet) ? 2 : 4, put = (i) => { if (i) c.drawImage(i, f * w * S4, r * h * S4, w * S4, h * S4, x - cx * q, y - base * q, w * q, h * q); }; put(this.sp(sheet)); if (night) { const v = lit(x, y); if (v > 0.03) { c.globalAlpha = v * 0.85; put(this.sp(sheet, true)); c.globalAlpha = 1; } } };
     const sun = ((this.cp === undefined ? 0.5 : this.cp) - 0.5) * 2, sh = (x, y, w) => { c.globalAlpha = night ? 0.2 : 0.27; oval('#141432', x + w * 0.75 * sun, y - 1 - Math.abs(sun) * w * 0.10, w * (0.92 + 0.42 * Math.abs(sun)), w * 0.34, -0.22 * sun); c.globalAlpha = 1; };
     const me = this.me, b = this.bot, five = me.mode === 'emote' && me.em === 'five', D = { d: 'down', u: 'up', r: 'right', l: 'left' }[me.d], L = [];
@@ -603,10 +725,9 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
       let n = 'idle_' + D, f = 0; if (me.mode === 'walk' || me.mode === 'keys') { n = (me.run && (me.d === 'l' || me.d === 'r') ? 'run_' : 'walk_') + D; f = Math.floor(me.walk / (me.run ? 21 : 14)); } else if (me.mode === 'emote') { n = me.em; f = Math.floor(me.t * 1000 / row[n][2]); } else f = Math.floor(this.tt / 0.65);
       const r = row[n], hop = n === 'cheer' ? Math.abs(Math.sin(me.t * 7)) * 5 : 0; fr('hero_' + s, r[0], (r[3] || 0) + f % r[1], 64, 70, me.x, me.y - hop, 32, 66); if (five && me.t > 0.35) { const k = (me.t * 2.2) % 1; c.strokeStyle = '#fff3a8'; c.lineWidth = 2; for (let q = 0; q < 6; q++) { const a = q * 1.05, r0 = 5 + k * 6; c.globalAlpha = 1 - k; c.beginPath(); c.moveTo(me.x + 17 + Math.cos(a) * r0, me.y - 33 + Math.sin(a) * r0); c.lineTo(me.x + 17 + Math.cos(a) * (r0 + 5), me.y - 33 + Math.sin(a) * (r0 + 5)); c.stroke(); } c.globalAlpha = 1; }
     }]);
-    if (s === 'winter') { c.globalAlpha = night ? 0.5 : 0.92; oval('#9fc6e2', 1302, 710, 45, 17); oval(night ? '#7f9fd6' : '#d5ecf9', 1302, 709, 41.5, 15); c.globalAlpha = 0.6; c.strokeStyle = '#ffffff'; c.lineWidth = 1; [[-16, -3, 14], [6, 4, 18], [-6, 7, 11]].forEach((q) => { c.beginPath(); c.ellipse(1302 + q[0], 707 + q[1], q[2], 4, 0.1, 0.4, 2.7); c.stroke(); }); c.globalAlpha = 1; }
     const act = (o) => { const q = o.act, i = this.sp('act_' + s), hot = night ? this.sp('act_' + s, true) : null; if (!i) return; let x = o.x, y = o.y, f = Math.floor((this.tt - o.at) * 1000 / q.ms), flip = o.flip;
       if (q.stay) f = Math.min(3, f); else if (q.two) f = (f % 2) * 2; else if (q.hold) { const k = f % 7; f = k < 2 ? 0 : k < 3 ? 1 : k < 4 ? 2 : 3; if (k > 4) f = 0; } else f = f % 4;
-      if (q.skate) { const t = (this.tt - o.at) * 0.9; x = 1302 + Math.sin(t) * 25; y = 711 + Math.sin(t * 2) * 5; flip = Math.cos(t) < 0; } if (q.sea) { y += Math.sin(this.tt * 2 + o.i) * 1.4; c.globalAlpha = 0.45; oval('#ffffff', x, y - 2, 26, 6); c.globalAlpha = 1; } else sh(x, y, q.r === 1 && s === 'spring' ? 22 : 15);
+      if (q.skate) flip = o.flip; if (q.sea) { y += Math.sin(this.tt * 2 + o.i) * 1.4; c.globalAlpha = 0.45; oval('#ffffff', x, y - 2, 26, 6); c.globalAlpha = 1; } else sh(x, y, q.r === 1 && s === 'spring' ? 22 : 15);
       const put = (im) => { if (!im) return; c.save(); c.translate(x, y); if (flip && (q.go || q.skate || q.sea)) c.scale(-1, 1); c.drawImage(im, f * 160, q.r * 144, 160, 144, -40 * Z, -66 * Z, 80 * Z, 72 * Z); c.restore(); }; put(i); if (hot) { const v = q.fire ? 0.8 : lit(x, y); if (v > 0.03) { c.globalAlpha = v * 0.85; put(hot); c.globalAlpha = 1; } }
       if (q.kite) { const b = Math.sin(this.tt * 1.7) * 3; c.strokeStyle = night ? '#c9d0ff' : '#fffdf4'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(x + 6, y - 33); c.quadraticCurveTo(x + 12, y - 40, x + 13, y - 50); c.stroke(); } if (q.line) { c.strokeStyle = '#f4f1e6'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x - 14, y - 34); c.lineTo(x - 25, y - 6 + Math.sin(this.tt * 2) * 1.5); c.stroke(); dot('#e0553d', x - 25, y - 5 + Math.sin(this.tt * 2) * 1.5, 1.6); } };
     this.folk.forEach((o) => { if (o.act && o.act.surf) return; L.push([o.act && o.act.sea ? o.y : o.y, () => { if (o.act) { act(o); return; } const q = Z * o.z, mv = o.path.length && !(o.talk > 0); sh(o.x, o.y, 13 * o.z); fr('npc_' + s, { d: 0, u: 1, r: 2, l: 3 }[o.d], o.i * 4 + (mv ? Math.floor(o.walk / 11) % 4 : 0), 64, 64, o.x, o.y, 32, 60, q); }]); });
@@ -626,7 +747,14 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
     if (s === 'spring' || s === 'autumn') { const p = this.tt * 0.13, x = 985 + Math.sin(p) * 74, y = 622 + Math.sin(p * 2.1) * 6; an(4, Math.floor(this.tt * 4) % 6, x, y + Math.sin(this.tt * 2) * 1.1, Math.cos(p) < 0, 0.92); this.afloat.push([x, y, 34]); }
     if (s === 'winter') [[1010, 296, 0], [1165, 606, 3.4]].forEach((q) => { const t = (this.tt + q[2]) % 7, f = t < 3.6 ? [0, 1, 2, 1][Math.floor(t * 1.4) % 4] : 3 + Math.floor(t * 5) % 2, y = q[1] + Math.sin(this.tt * 1.1 + q[2]) * 1.8; swimmer(3, q[0] + Math.sin(this.tt * 0.2 + q[2]) * 6, y, f, q[2] > 0, 1, 26); this.afloat.push([q[0], y, 42]); });
     L.push([b.y - 0.2, () => { sh(b.x, b.y, 9); const R = this.W.hero.robot, wave = me.mode === 'emote' && (me.em === 'wave' || five), n = wave ? R.wave : R[b.d], f = Math.floor(this.tt / 0.13) % 4; fr('robot_' + s, n, five ? 2 : wave ? [0, 1, 0, 3][f] : f, R.w, R.h, b.x, b.y - 3, R.w / 2, R.h - 2, R.z); }]);
+    const hull = this.img['sea_' + s], B = (this.W.bay || {})[s];
+    if (hull && B && this.base) B.forEach((q, n) => { if (!(me.swim && me.y < q[4] && me.x > q[0] - 30 && me.x < q[0] + q[2] + 30)) return; const key = this.lit0 && this.lit0.join(), C = this.hulls || (this.hulls = []); let h = C[s + n]; if (!h || h.key !== key) { h = C[s + n] = document.createElement('canvas'); h.key = key; const Z = this.bs(); h.width = q[2] * Z; h.height = q[3] * Z; const d = h.getContext('2d'); d.drawImage(this.base, q[0] * Z, q[1] * Z, q[2] * Z, q[3] * Z, 0, 0, q[2] * Z, q[3] * Z); d.globalCompositeOperation = 'destination-out'; d.drawImage(hull, q[0] - 672, q[1], q[2], q[3], 0, 0, q[2] * Z, q[3] * Z); } const over = me.x > q[0] - 10 && me.x < q[0] + q[2] + 10 && me.y > q[1] + 8; L.push([q[4], () => { c.globalAlpha = over ? 0.5 : 1; if (over) { c.save(); c.beginPath(); c.ellipse(me.x, me.y - 24, 26, 38, 0, 0, 7); c.rect(q[0], q[1], q[2], q[3]); c.clip('evenodd'); c.globalAlpha = 1; c.drawImage(h, q[0], q[1], q[2], q[3]); c.restore(); c.save(); c.beginPath(); c.ellipse(me.x, me.y - 24, 26, 38, 0, 0, 7); c.clip(); c.globalAlpha = 0.45; c.drawImage(h, q[0], q[1], q[2], q[3]); c.restore(); } else c.drawImage(h, q[0], q[1], q[2], q[3]); c.globalAlpha = 1; }]); });
+    if (s === 'autumn' && this.mounds) this.mounds.forEach((q) => { if (!q.gone && see(q.x - 30, q.y - 26, 60, 36)) L.push([q.y + 3, () => c.drawImage(this.heapArt(q.v), q.x - 30, q.y - 27)]); });
+    if (this.spook) this.hauntDraw(c, L, see, lit);
     L.sort((a, q) => a[0] - q[0]).forEach((e) => e[1]());
+    if (this.spook) this.hauntGlow(c);
+    if (s === 'autumn' && this.flying) this.flying.forEach((l) => { c.fillStyle = l.c; const f = Math.abs(Math.sin(l.p)); c.fillRect(l.x - 3, l.y - l.z - 1, 6, 1 + f * 3); });
+    if (night) this.beam(c);
     if (GL.length) { c.globalCompositeOperation = 'lighter'; GL.forEach((q, i) => { const v = 0.1 + 0.07 * Math.sin(this.tt * (1.7 + (i % 5) * 0.4) + i * 2.1), r = q[2] * 1.2, gr = this.gl || (this.gl = {}); let o = gr[q[3]]; if (!o) { o = gr[q[3]] = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'), h = x.createRadialGradient(32, 32, 0, 32, 32, 32); h.addColorStop(0, q[3]); h.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = h; x.fillRect(0, 0, 64, 64); } c.globalAlpha = v; c.drawImage(o, q[0] - r, q[1] - r, r * 2, r * 2); }); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
     if (this.pod) { const f = this.pod, dir = Math.sign(f.v); for (let n = 0; n < f.n; n++) { const q = ((f.t * 0.5 + n * 0.3) % 1), x = f.x - dir * n * 46, y0 = f.y + (n % 2) * 13, edge = Math.max(0, Math.min(1, Math.abs(f.x - f.end) / 60, f.t * 1.4)); if (x < 724) continue;
       if (q < 0.66) { const u = q / 0.66, h = Math.sin(Math.max(0, Math.min(1, (u - 0.08) / 0.62)) * Math.PI) * 24; c.globalAlpha = 0.22 * edge; oval('#06163f', x, y0 + 3, 17, 4); c.globalAlpha = 0.5 * edge; oval('#ffffff', x, y0 + 1, 12, 2.2); c.globalAlpha = edge * Math.min(1, (1 - u) * 6, u * 14); an(0, Math.min(5, Math.floor(u * 6)), x, y0 - h + 3, dir < 0, 0.96); }
@@ -714,7 +842,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
         const who = this.folk.find((o) => Math.abs(x - o.x) < 15 && y > o.y - 46 && y < o.y + 4); if (who) { if (m.swim) return; this.go(who.x + (m.x < who.x ? -24 : 24), who.y + 3, () => this.chat(who)); who.path = []; who.t = 0; who.wait = 6; return; }
         const hit = Object.keys(this.W.buildings).find((n) => { const q = this.W.buildings[n].box; return x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3]; }); if (hit) { this.visit(hit, e); return; }
         this.hush(); const planks = x > 816 && x < 880 && y > 488 && y < 700, sea = !planks && !this.free(x, y) && (this.isSea(x, y) || (x > 672 && this.inWater(x, y)));
-        if (m.swim) { if (this.who === m) this.quiet(); if (sea) { const q = this.close('sea', x, y); this.go(q[0], q[1]); } else this.ashore(x, y, () => { m.run = false; this.go(x, y); }); return; }
+        if (m.swim) { if (this.who === m) this.quiet(); const w = this.close('sea', x, y), l = this.close('by', x, y); if (sea || Math.hypot(w[0] - x, w[1] - y) < Math.hypot(l[0] - x, l[1] - y)) this.go(w[0], w[1]); else this.ashore(x, y, () => { m.run = false; this.go(x, y); }); return; }
         if (sea) { const q = this.close('sea', x, y); m.run = false; if (this.who === m) this.quiet(); this.go(x, y, () => this.askSwim(q[0], q[1])); return; }
         if (y > 60) { if (this.who === m) this.quiet(); m.run = false; this.go(x, y); }
       } };
