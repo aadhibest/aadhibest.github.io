@@ -4,7 +4,7 @@
   try { localStorage.removeItem('ak-choice'); } catch (e) {}
   try {
     const nav = performance.getEntriesByType('navigation')[0];
-    if ((nav && nav.type === 'reload') || Date.now() - (+sessionStorage.getItem('ak-seen') || 0) > 60000) { sessionStorage.removeItem('ak-choice'); if (window.name.startsWith('ak:')) window.name = ''; }
+    if ((nav && nav.type === 'reload') || Date.now() - (+sessionStorage.getItem('ak-seen') || 0) > 60000) { sessionStorage.removeItem('ak-choice'); sessionStorage.removeItem('ak-door'); if (window.name.startsWith('ak:')) window.name = ''; }
   } catch (e) {}
   // noted on the way to another page, so the choice comes along
   ['pagehide', 'click', 'auxclick', 'keydown'].forEach((n) => window.addEventListener(n, () => { try { sessionStorage.setItem('ak-seen', Date.now()); } catch (e) {} }, true));
@@ -61,7 +61,7 @@ class Page {
     all('[data-bind]').forEach((el) => JSON.parse(el.dataset.bind).forEach((b) => this.binds.push({ el, kind: b[0], name: b[1], pre: b[2], key: b[3], post: b[4] })));
     all('[data-text]').forEach((el) => this.binds.push({ el, kind: 'text', key: el.dataset.text, pre: '', post: '' })); all('[data-list]').forEach((el) => this.lists.push({ el, key: el.dataset.list }));
     this.draw();
-    all('.dio').forEach((el) => el.setAttribute('data-seen', ''));   // animations stay switched off until marked
+    if (!this.componentDidMount) all('.dio').forEach((el) => el.setAttribute('data-seen', ''));   // the town page marks them as they come near
     all('[data-ref]').forEach((el) => { const r = this.vals[el.dataset.ref]; if (typeof r === 'function') r(el); else if (r) r.current = el; });
     all('[data-on]').forEach((el) => JSON.parse(el.dataset.on).forEach(([type, key]) => el.addEventListener(type, (e) => this.vals[key](e))));
     if (this.componentDidMount) this.componentDidMount(); else this.listen();

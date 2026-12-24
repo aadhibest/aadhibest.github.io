@@ -525,27 +525,27 @@
       {
         "gallery": [
           [
-            "pp-home.png",
+            "pp-home.webp",
             "Home screen: pictograms, safety check, safety rules and the daily plan."
           ],
           [
-            "pp-missing.png",
+            "pp-missing.webp",
             "Safety check: the gloves are missing."
           ],
           [
-            "pp-pass.png",
+            "pp-pass.webp",
             "Safety check passed."
           ],
           [
-            "pp-plan.png",
+            "pp-plan.webp",
             "The daily plan, with the current task highlighted."
           ],
           [
-            "pp-colors.png",
+            "pp-colors.webp",
             "What the colours of safety signs mean."
           ],
           [
-            "pp-help.png",
+            "pp-help.webp",
             "Calling a person for help."
           ]
         ],
@@ -610,7 +610,7 @@
     ],
     "media": [
       {
-        "image": "rs-finding.png",
+        "image": "rs-finding.webp",
         "caption": "A finding: searches in Germany suddenly return nothing, with cause, cost and evidence. Shop data is simulated.",
         "width": "640px"
       }
