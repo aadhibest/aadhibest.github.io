@@ -1076,7 +1076,7 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
       // walking into a door
       if (!m.swim && h[1] < -0.5 && (stuck || m.y === y0)) { const d = this.atDoor(); if (d && d !== this.doorNo) { this.askDoor(d); return; } }
       // lined up a little to one side of a gap: slide over to it
-      if (stuck && (!h[0] || !h[1])) { this.wet = !!m.swim; const ax = h[1] ? 1 : 0; for (let o = 3; o <= 15 && stuck; o += 3) for (const g of [1, -1]) { const sx = ax ? g : 0, sy = ax ? 0 : g; if (this.free(m.x + sx * o + h[0] * 9, m.y + sy * o + h[1] * 9) && this.free(m.x + sx * Math.min(v, o), m.y + sy * Math.min(v, o))) { m.x += sx * Math.min(v, o); m.y += sy * Math.min(v, o); stuck = false; break; } } this.wet = false; }
+      if (stuck && (!h[0] || !h[1])) { this.wet = !!m.swim; const ax = h[1] ? 1 : 0; for (let o = 3; o <= 15 && stuck; o += 3) for (const g of [1, -1]) { const sx = ax ? g : 0, sy = ax ? 0 : g; if ([2, 4, 6, 9].every((k) => this.free(m.x + sx * o + h[0] * k, m.y + sy * o + h[1] * k)) && this.free(m.x + sx * Math.min(v, o), m.y + sy * Math.min(v, o))) { m.x += sx * Math.min(v, o); m.y += sy * Math.min(v, o); stuck = false; break; } } this.wet = false; }
       // the walkable shore and the water where he can swim do not quite meet, so both ways he reaches across the gap
       if (stuck) { const far = (test) => [8, 14, 20, 26, 32, 38, 44, 50, 56, 62, 68, 74, 80, 86, 92, 98].find((q) => test(m.x + h[0] * q, m.y + h[1] * q));
         // water hard against the pier and the rocks counts too, as long as there is swimming room close by
@@ -1170,13 +1170,13 @@ return Promise.all([this.pic(A.map[n], 'map_' + n), this.pic(A.cut[s], 'cut_' + 
   }
   // rolling waves: drawn on their own sheet, then cut to the open water
   // crests stand upright and roll with the wind, from the open sea on the right to the beach on the left
-  wx(k, y) { const u = (this.surf * 0.66 + k / 12) % 1; return 1990 - u * 1340 + (y - 350) * 0.16 + Math.sin(y * 0.012 + k * 2) * 13 + Math.sin(y * 0.031 + this.tt * 0.5 + k) * 4; }
+  wx(k, y) { const u = (this.surf * 0.66 + k / 12) % 1; return 1990 - u * 1340 + (y - 350) * 0.16 + Math.sin(y * 0.012 + k * 2) * 13 + Math.sin(y * 0.031 + this.tt * 0.5 + k) * 4 + Math.sin(y * 0.0085 + k * 3.7) * 26; }
   waves(s, night) {
     const N = 12, P = { winter: 0.34, spring: 0.62, summer: 0.95, autumn: 1.15 }[s], w = this.wv || (this.wv = Object.assign(document.createElement('canvas'), { width: 1248, height: 968 })), c = w.getContext('2d'), m = this.img['sea_' + s]; if (!m) return null;
     if (s === 'winter') { if (this.iceK !== 'none') { this.iceK = 'none'; this.wv.getContext('2d').clearRect(0, 0, this.wv.width, this.wv.height); } return; }
     this.iceK = null; c.globalCompositeOperation = 'source-over'; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1248, 968); c.setTransform(1, 0, 0, 1, 0, 200); c.lineCap = 'round'; c.lineJoin = 'round'; const white = night ? '#b9c8ff' : '#ffffff', lift = night ? '#4a62c8' : '#6fb6ee', deep = night ? '#0a1240' : '#0a3a86';
     for (let k = 0; k < N; k++) {
-      const u = (this.surf * 0.66 + k / N) % 1, g = Math.min(1, u * 9) * (0.54 + u * 0.56) * P, line = (dx) => { c.beginPath(); for (let y = -208; y <= 768; y += 16) { const x = this.wx(k, y) + dx; if (y > -208) c.lineTo(x, y); else c.moveTo(x, y); } };
+      const u = (this.surf * 0.66 + k / N) % 1, g = Math.min(1, u * 9) * (0.54 + u * 0.56) * P, line = (dx) => { c.beginPath(); let on = false; for (let y = -208; y <= 768; y += 16) { /* each swell is a few separate lengths, not one stripe from top to bottom */ if (Math.sin(y * 0.019 + k * 5 + this.tt * 0.22) + 0.6 * Math.sin(y * 0.043 - k * 3) < 0.05) { on = false; continue; } const x = this.wx(k, y) + dx; if (on) c.lineTo(x, y); else c.moveTo(x, y); on = true; } };
       c.globalAlpha = Math.min(0.36, 0.26 * g); c.strokeStyle = lift; c.lineWidth = 13 + 9 * g; line(9 + 3 * g); c.stroke(); c.globalAlpha = Math.min(0.42, 0.30 * g); c.strokeStyle = deep; c.lineWidth = 5; line(-4); c.stroke();
       // the crest breaks in patches that travel along the wave
       c.strokeStyle = white; for (let y = -204; y < 768; y += 12) { const b = Math.sin(y * 0.019 + k * 5 + this.tt * 0.22) + 0.6 * Math.sin(y * 0.043 - k * 3) + g * 1.0 - 0.42; if (b < 0) continue; const q = Math.min(1, b), x = this.wx(k, y); c.globalAlpha = Math.min(0.68, (0.22 + q * 0.5) * Math.min(1, g * 1.4)); c.lineWidth = 1.6 + q * 3.6 * g; c.beginPath(); c.moveTo(x, y); c.lineTo(this.wx(k, y + 12), y + 12); c.stroke(); if (q > 0.45) { c.globalAlpha *= 0.4; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + 9 + 5 * q, y + 2); c.lineTo(this.wx(k, y + 8) + 10 + 6 * q, y + 9); c.stroke(); } }
